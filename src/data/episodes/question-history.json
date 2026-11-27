@@ -1,0 +1,99 @@
+{
+  "recentTopics": [
+    "National Flags",
+    "US States",
+    "World Rivers",
+    "Fast Food",
+    "Addition and Subtraction"
+  ],
+  "topics": {
+    "Addition and Subtraction": {
+      "episodeCount": 1,
+      "questions": []
+    },
+    "Fast Food": {
+      "episodeCount": 1,
+      "questions": []
+    },
+    "World Rivers": {
+      "episodeCount": 1,
+      "questions": [
+        "find the odd river|the odd one out is the river emoji",
+        "r v r in gypt|nile",
+        "longest river in the world|nile",
+        "spot the different river|the odd one out is the water wave emoji",
+        "r v r in sia|yangtze",
+        "r v r in ndia|ganges",
+        "river through paris|seine",
+        "find the odd river|the odd one out is the water wave emoji",
+        "r v r in ustralia|murray",
+        "river in south america|amazon",
+        "river flowing through rome|tiber",
+        "spot the different river|the odd one out is the water wave emoji",
+        "r v r in frica|zambezi",
+        "river in russia|volga",
+        "find the odd river|the odd one out is the water wave emoji",
+        "spot the different river|the odd one out is the water wave emoji",
+        "r v r in urope|danube",
+        "river in china|yangtze",
+        "find the odd river|the odd one out is the water wave emoji",
+        "r v r in frica|congo"
+      ]
+    },
+    "US States": {
+      "episodeCount": 1,
+      "questions": [
+        "state with the liberty bell p nns lv ni|pennsylvania",
+        "which state is known as the sunshine state|florida",
+        "find the odd state out|the cactus is the odd one out",
+        "state with mount rushmore s th dak t|south dakota",
+        "which state is famous for its potatoes|idaho",
+        "which state is known as the empire state|new york",
+        "spot the odd state symbol|the pineapple is the odd one out",
+        "state with grand canyon riz n|arizona",
+        "which state has the nickname the last frontier|alaska",
+        "find the different state icon|the beach is the odd one out",
+        "spot the unique state shape|the diamond shape is the odd one out",
+        "state with the alamo t x s|texas",
+        "which state is known for its cheese|wisconsin",
+        "find the unique state symbol|the cactus is the odd one out",
+        "state with the space needle w sh ngt n|washington",
+        "state with the rocky mountains c l r d|colorado",
+        "which state is the smallest by area|rhode island",
+        "identify the unique state symbol|the island is the odd one out",
+        "state with the great lakes m ch g n|michigan",
+        "which state has the most national parks|california"
+      ]
+    },
+    "National Flags": {
+      "episodeCount": 1,
+      "questions": [
+        "which flag has a maple leaf|canada",
+        "find the odd flag out|the odd one out is the italian flag",
+        "flag with n t d|india",
+        "which flag has stars and stripes|usa",
+        "spot the different flag|the odd one out is the chinese flag",
+        "which flag is different|the odd one out is the argentine flag",
+        "flag with r g nt n|argentina",
+        "which flag has a dragon|bhutan",
+        "find the different flag|the odd one out is the pakistani flag",
+        "flag with g pt|egypt",
+        "flag with ustr l|australia",
+        "which flag has a cedar tree|lebanon",
+        "spot the odd flag|the odd one out is the american flag",
+        "flag with t l|italy",
+        "which flag has a sun with rays|uruguay",
+        "which flag has a double headed eagle|albania",
+        "find the unique flag|the odd one out is the jamaican flag",
+        "flag with th p|ethiopia",
+        "which flag has a trident|barbados",
+        "spot the unique flag|the odd one out is the mexican flag"
+      ]
+    }
+  },
+  "previousViewerChallenge": {
+    "question": "I am thinking of a number. Multiply me by 3, add 6, divide by 3, and subtract 2, and you get 4. What number am I thinking of? Pause and comment your answer!",
+    "answer": "4"
+  },
+  "lastMusicTrack": "audio/bg-music/bg-music2.mp3"
+}

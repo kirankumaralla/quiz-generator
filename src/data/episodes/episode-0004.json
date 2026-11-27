@@ -1,0 +1,396 @@
+{
+  "channelName": "Quiz Kitz",
+  "channelLogo": "images/brand/quiz-kitz-logo-transparent.png",
+  "episodeNumber": 4,
+  "musicTrack": "audio/bg-music/bg-music1.mp3",
+  "topicImage": "images/episodes/episode-0004-topic.png",
+  "episodeTitle": "Discovering US States",
+  "subtitle": "Fun Trivia for Young Explorers",
+  "topic": "US States",
+  "introSec": 3.5,
+  "outroSec": 9,
+  "answerDelaySec": 0.5,
+  "brainBreak": {
+    "title": "State Fun Facts",
+    "durationSec": 60,
+    "facts": [
+      "Alaska is the largest state.",
+      "Hawaii is the only island state.",
+      "California has the most people.",
+      "Rhode Island is the smallest state."
+    ],
+    "challengeQuestion": "Which state is the only island state?",
+    "challengeAnswer": "Hawaii",
+    "ttsText": "Let's take a fun break and learn some cool facts about US states! Did you know Alaska is the largest state by area? It's huge! Hawaii is unique because it's the only state made up entirely of islands. California is bustling with people, making it the most populous state. On the other hand, Rhode Island is the smallest state by area. Now, here's a question for you: which state is the only island state? That's right, it's Hawaii! Isn't learning about states fun?"
+  },
+  "viewerChallenge": {
+    "question": "I am a state that starts with 'M'. If you add the number of letters in my name to the number of vowels, you get 10. Which state am I? Pause and comment your answer!",
+    "answer": "Missouri"
+  },
+  "previousViewerChallenge": {
+    "question": "I am thinking of a river. It has six letters, and if you remove the first letter, it becomes a word that means 'to flow'. What river am I thinking of? Comment your answer below!",
+    "answer": "Amazon"
+  },
+  "subscribePrompt": "If you enjoyed these state facts and challenges, make sure to like, subscribe, and hit the bell so you don't miss the next episode. See you soon for more fun!",
+  "questions": [
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "State with the Liberty Bell: P_NNS_LV_NI_",
+      "clue": "P_NNS_LV_NI_",
+      "answer": "PENNSYLVANIA",
+      "ttsAnswer": "The answer is Pennsylvania.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "Which state is known as the Sunshine State?",
+      "options": [
+        "Florida",
+        "California",
+        "Texas",
+        "Hawaii"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Florida.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Find the odd state out.",
+      "grid": [
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌵",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The cactus is the odd one out.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "State with Mount Rushmore: S__TH DAK_T_",
+      "clue": "S__TH DAK_T_",
+      "answer": "SOUTH DAKOTA",
+      "ttsAnswer": "The answer is South Dakota.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "Which state is famous for its potatoes?",
+      "options": [
+        "Idaho",
+        "Iowa",
+        "Ohio",
+        "Utah"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Idaho.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "Which state is known as the Empire State?",
+      "options": [
+        "New York",
+        "Georgia",
+        "Virginia",
+        "Illinois"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is New York.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Spot the odd state symbol.",
+      "grid": [
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🍍",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The pineapple is the odd one out.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "State with Grand Canyon: _RIZ_N_",
+      "clue": "_RIZ_N_",
+      "answer": "ARIZONA",
+      "ttsAnswer": "The answer is Arizona.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "Which state has the nickname 'The Last Frontier'?",
+      "options": [
+        "Alaska",
+        "Montana",
+        "Wyoming",
+        "Nevada"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Alaska.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Find the different state icon.",
+      "grid": [
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏖️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
+        "🏔️"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The beach is the odd one out.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Spot the unique state shape.",
+      "grid": [
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔶",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷"
+      ],
+      "columns": 5,
+      "oddIndex": 11,
+      "ttsAnswer": "The diamond shape is the odd one out.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "State with the Alamo: T_X_S",
+      "clue": "T_X_S",
+      "answer": "TEXAS",
+      "ttsAnswer": "The answer is Texas.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "Which state is known for its cheese?",
+      "options": [
+        "Wisconsin",
+        "Vermont",
+        "Minnesota",
+        "Oregon"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Wisconsin.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Find the unique state symbol.",
+      "grid": [
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌲",
+        "🌵"
+      ],
+      "columns": 5,
+      "oddIndex": 19,
+      "ttsAnswer": "The cactus is the odd one out.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "State with the Space Needle: W_SH_NGT_N",
+      "clue": "W_SH_NGT_N",
+      "answer": "WASHINGTON",
+      "ttsAnswer": "The answer is Washington.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "State with the Rocky Mountains: C_L_R_D_",
+      "clue": "C_L_R_D_",
+      "answer": "COLORADO",
+      "ttsAnswer": "The answer is Colorado.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Which state is the smallest by area?",
+      "options": [
+        "Rhode Island",
+        "Delaware",
+        "Connecticut",
+        "New Jersey"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Rhode Island.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Identify the unique state symbol.",
+      "grid": [
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🌄",
+        "🏝️"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "ttsAnswer": "The island is the odd one out.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "State with the Great Lakes: M_CH_G_N",
+      "clue": "M_CH_G_N",
+      "answer": "MICHIGAN",
+      "ttsAnswer": "The answer is Michigan.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Which state has the most national parks?",
+      "options": [
+        "California",
+        "Utah",
+        "Colorado",
+        "Alaska"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is California.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    }
+  ]
+}

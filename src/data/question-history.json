@@ -1,0 +1,165 @@
+{
+  "recentTopics": [
+    "Transportation",
+    "Addition and Subtraction",
+    "US States",
+    "Pop Music"
+  ],
+  "topics": {
+    "Fast Food": {
+      "episodeCount": 1,
+      "questions": [
+        "|burger",
+        "mcdonald s mascot|ronald mcdonald",
+        "odd emoji out|",
+        "izz h t|pizza hut",
+        "kfc s main dish|chicken",
+        "spot the odd one|",
+        "ch ck f l|chick fil a",
+        "subway s bread type|whole wheat",
+        "find the intruder|",
+        "d m n s|dominos",
+        "origin of sushi fast food|japan",
+        "t c b ll|taco bell",
+        "who s the odd one|",
+        "wendy s founder|dave thomas",
+        "sbr wy|subway",
+        "identify the odd one|",
+        "burger king original name|insta burger king",
+        "p p y n|papa john s",
+        "find the unique one|",
+        "year mcdonald s opened|1940"
+      ]
+    },
+    "World Rivers": {
+      "episodeCount": 1,
+      "questions": [
+        "|nile",
+        "where is the amazon river|south america",
+        "find the odd river emoji|",
+        "th m s|thames",
+        "tigris river is in|iraq",
+        "spot the unique river icon|",
+        "y l wst n|yellowstone",
+        "yangtze river s continent|asia",
+        "pick the non river symbol|",
+        "mssspp|mississippi",
+        "flows through paris|seine",
+        "nd s|indus",
+        "find the non water item|",
+        "v lg|volga",
+        "longest in africa|nile",
+        "spot the different fish|",
+        "rn c|orinoco",
+        "mekong flows into|vietnam",
+        "find the odd animal|",
+        "g ng s|ganges"
+      ]
+    },
+    "Pop Music": {
+      "episodeCount": 1,
+      "questions": [
+        "guess the pop icon|queen",
+        "who sang shake it off|taylor swift",
+        "spot the odd instrument|",
+        "no vowel bl ck|black",
+        "justin bieber s debut song|baby",
+        "find the odd animal|",
+        "guess the song|single ladies",
+        "first album by billie eilish|when we all fall asleep",
+        "no vowel rp h na|raphina",
+        "spot the odd fruit|",
+        "guess the band|beatles",
+        "which is lady gaga s real name|stefani germanotta",
+        "find the unique sport|",
+        "no vowel m d n|madonna",
+        "bruno mars s real first name|peter",
+        "find the odd vehicle|",
+        "guess the lyric|hot in the city",
+        "who wrote umbrella|ne yo",
+        "no vowel str tr|star trek",
+        "spot the odd weather|"
+      ]
+    },
+    "US States": {
+      "episodeCount": 1,
+      "questions": [
+        "guess the state|california",
+        "state with statue of liberty|new york",
+        "find the odd one out|",
+        "find the state n w yrk|new york",
+        "home to disney world|florida",
+        "pick the odd one|",
+        "state without vowels t x s|texas",
+        "which state is famous for potatoes|idaho",
+        "spot the odd one out|",
+        "state with no vowels m ss ch s tts|massachusetts",
+        "which state is known as land of 10 000 lakes|minnesota",
+        "which one doesn t fit|",
+        "unscramble the state k nt cky|kentucky",
+        "which state hosts the grand canyon|arizona",
+        "find the outlier among these|",
+        "which state h w i|hawaii",
+        "which is the smallest us state|rhode island",
+        "identify the odd emoji|",
+        "state missing vowels c l r d|colorado",
+        "which state is known as the sunflower state|kansas"
+      ]
+    },
+    "Addition and Subtraction": {
+      "episodeCount": 1,
+      "questions": [
+        "what is 3 4|7",
+        "pick the odd emoji|",
+        "what is 5 plus 3 no vowel|eight",
+        "how much is 6 2|4",
+        "spot the different emoji|",
+        "find the outlier|",
+        "7 minus 4 equals emoji|three",
+        "9 2 equals|11",
+        "which doesn t belong|",
+        "what is 10 7 no vowel|three",
+        "11 minus 8 is emoji|three",
+        "15 5 equals|20",
+        "identify the unique item|",
+        "8 plus 7 is no vowel|fifteen",
+        "25 10 equals|15",
+        "50 25 equals|75",
+        "find the odd one|",
+        "20 minus 9 is no vowel|eleven",
+        "99 1 equals|100",
+        "spot the unique item|"
+      ]
+    },
+    "Transportation": {
+      "episodeCount": 1,
+      "questions": [
+        "find the odd vehicle|",
+        "underground fast train s bw y|subway",
+        "which has two wheels|bicycle",
+        "spot the different one|",
+        "flying vehicle irpl n|airplane",
+        "road with toll h ghw y|highway",
+        "which travels on water|boat",
+        "find the odd one out|",
+        "pedal powered ride yc c e|bicycle",
+        "which floats on air|hot air balloon",
+        "which has no wheels|hovercraft",
+        "odd transportation type|",
+        "public city transport b s|bus",
+        "what travels on tracks|train",
+        "which is different|",
+        "spot the unique vehicle|",
+        "space explorer r ck t|rocket",
+        "which is electric|segway",
+        "find the outlier|",
+        "two wheeled motor vehicle m t rc cl|motorcycle"
+      ]
+    }
+  },
+  "previousViewerChallenge": {
+    "question": "Use 1, 3, 4, and 6 exactly once to make 24. You may use addition, subtraction, multiplication, division, and parentheses. What expression works?",
+    "answer": "6 / (1 - 3 / 4) = 24"
+  },
+  "lastMusicTrack": "audio/bg-music/bg-music2.mp3"
+}

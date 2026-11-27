@@ -1,0 +1,453 @@
+{
+  "channelName": "Quiz Kitz",
+  "channelLogo": "images/brand/quiz-kitz-logo-transparent.png",
+  "episodeNumber": 2,
+  "musicTrack": "audio/bg-music/bg-music4.mp3",
+  "topicImage": "images/episodes/episode-0002-topic.png",
+  "episodeTitle": "Fast Food Fun Facts",
+  "subtitle": "Exploring Tasty Trivia",
+  "topic": "Fast Food",
+  "introSec": 12.125,
+  "outroSec": 9,
+  "answerDelaySec": 0.5,
+  "brainBreak": {
+    "title": "Fast Food Fun",
+    "durationSec": 22.05,
+    "facts": [
+      "French fries were invented in Belgium.",
+      "The first fast food restaurant was White Castle.",
+      "Pizza is one of the most popular fast foods.",
+      "Hamburgers are named after Hamburg, Germany."
+    ],
+    "challengeQuestion": "Where were French fries invented?",
+    "challengeAnswer": "Belgium",
+    "ttsText": "Let's take a fun break and learn about fast food! Did you know French fries were invented in Belgium? The very first fast food restaurant was White Castle, which opened in 1921. Pizza is a favorite fast food around the world, and hamburgers got their name from Hamburg, Germany. Now, here's a quick question for you: Where were French fries invented? Remember, it's Belgium!",
+    "ttsIntroDurationSec": 2.5,
+    "ttsSegmentDurationsSec": [
+      2.95,
+      3.375,
+      3.225,
+      3.15
+    ],
+    "ttsChallengeDurationSec": 4.775,
+    "ttsResumeDurationSec": 2.075
+  },
+  "viewerChallenge": {
+    "question": "I am a three-digit number. My tens digit is five more than my ones digit. My hundreds digit is eight less than my tens digit. What number am I? Pause and comment your answer!",
+    "answer": "194"
+  },
+  "previousViewerChallenge": {
+    "question": "If you add a number to itself and then subtract 5, you get 15. What is the original number? Remember to pause and comment your answer!",
+    "answer": "The original number is 10."
+  },
+  "subscribePrompt": "Thanks for playing! If you enjoyed this episode, make sure to like, subscribe, and hit the bell so you don't miss out on our next fun challenge!",
+  "questions": [
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "Which is a burger topping?",
+      "options": [
+        "Lettuce",
+        "Chocolate",
+        "Marshmallow",
+        "Grapes"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Lettuce",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Find the odd one out.",
+      "grid": [
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍕",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "Pizza is the odd one out.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "What is H_TD_G?",
+      "clue": "H_TD_G",
+      "answer": "HOTDOG",
+      "ttsAnswer": "The answer is HOTDOG.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "What is a fast food drink?",
+      "options": [
+        "Soda",
+        "Milk",
+        "Juice",
+        "Water"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Soda",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Spot the different item.",
+      "grid": [
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍦",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "Ice cream is the odd one out.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Which is different?",
+      "grid": [
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🍿",
+        "🌭",
+        "🌭",
+        "🌭",
+        "🌭"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "Popcorn is the odd one out.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "What is _H_CK_N?",
+      "clue": "_H_CK_N",
+      "answer": "CHICKEN",
+      "ttsAnswer": "The answer is CHICKEN.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "Which is a fast food chain?",
+      "options": [
+        "Burger Queen",
+        "Burger King",
+        "Burger Prince",
+        "Burger Duke"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "Burger King",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Pick the odd one.",
+      "grid": [
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍏",
+        "🍕",
+        "🍕",
+        "🍕",
+        "🍕"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The green apple is the odd one out.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "What is _R_N_H?",
+      "clue": "_R_N_H",
+      "answer": "FRENCH",
+      "ttsAnswer": "The answer is FRENCH.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "What is B_RG_R?",
+      "clue": "B_RG_R",
+      "answer": "BURGER",
+      "ttsAnswer": "The answer is BURGER.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "Which is a sandwich?",
+      "options": [
+        "Hotdog",
+        "Taco",
+        "Submarine",
+        "Burrito"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "Submarine",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Find the different emoji.",
+      "grid": [
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍎"
+      ],
+      "columns": 5,
+      "oddIndex": 19,
+      "ttsAnswer": "The red apple is the odd one out.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "What is SH_K_SH_K_?",
+      "clue": "SH_K_SH_K_",
+      "answer": "SHAKESHAKE",
+      "ttsAnswer": "The answer is SHAKESHAKE.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "Which is a dessert?",
+      "options": [
+        "Fries",
+        "Sundae",
+        "Pizza",
+        "Salad"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "Sundae",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Which is a breakfast item?",
+      "options": [
+        "Pancakes",
+        "Burger",
+        "Pizza",
+        "Fries"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Pancakes",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Spot the odd emoji.",
+      "grid": [
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍔",
+        "🍩"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "ttsAnswer": "The donut is the odd one out.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "What is K_TCH_N?",
+      "clue": "K_TCH_N",
+      "answer": "KITCHEN",
+      "ttsAnswer": "The answer is KITCHEN.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Which is a type of pasta?",
+      "options": [
+        "Spaghetti",
+        "Burger",
+        "Taco",
+        "Fries"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Spaghetti",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Find the different one.",
+      "grid": [
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍟",
+        "🍏"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "ttsAnswer": "The green apple is the odd one out.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    }
+  ],
+  "reviewStatus": "updated",
+  "production": {
+    "thumbnails": {
+      "status": "complete",
+      "stage": "Thumbnails generated",
+      "detail": "Landscape thumbnail and both vertical short thumbnails are ready.",
+      "updatedAt": "2026-11-26T21:28:46.919Z"
+    },
+    "audio": {
+      "status": "complete",
+      "stage": "Audio generated",
+      "detail": "All episode voiceovers are ready.",
+      "updatedAt": "2026-11-27T00:19:18.642Z"
+    },
+    "video": {
+      "status": "complete",
+      "stage": "Video generated",
+      "detail": "Thumbnail, both shorts, and the full video are ready.",
+      "updatedAt": "2026-11-27T01:30:24.867Z"
+    }
+  },
+  "channelLogoThemed": "images/brand/quiz-kitz-logo-transparent-theme-0002.png",
+  "viewerChallengeDurationSec": 18.375,
+  "subscribePromptDurationSec": 10.674999999999999,
+  "ttsAudioExtension": "wav",
+  "ttsVoice": "bf_alice"
+}

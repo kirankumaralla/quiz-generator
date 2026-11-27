@@ -1,0 +1,262 @@
+[
+  {
+    "id": "af_heart",
+    "name": "Heart",
+    "language": "en-us",
+    "gender": "Female",
+    "traits": "❤️",
+    "targetQuality": "A",
+    "overallGrade": "A",
+    "sample": "kokoro-af_heart.wav"
+  },
+  {
+    "id": "af_alloy",
+    "name": "Alloy",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "B",
+    "overallGrade": "C",
+    "sample": "kokoro-af_alloy.wav"
+  },
+  {
+    "id": "af_aoede",
+    "name": "Aoede",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "B",
+    "overallGrade": "C+",
+    "sample": "kokoro-af_aoede.wav"
+  },
+  {
+    "id": "af_bella",
+    "name": "Bella",
+    "language": "en-us",
+    "gender": "Female",
+    "traits": "🔥",
+    "targetQuality": "A",
+    "overallGrade": "A-",
+    "sample": "kokoro-af_bella.wav"
+  },
+  {
+    "id": "af_jessica",
+    "name": "Jessica",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-af_jessica.wav"
+  },
+  {
+    "id": "af_kore",
+    "name": "Kore",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "B",
+    "overallGrade": "C+",
+    "sample": "kokoro-af_kore.wav"
+  },
+  {
+    "id": "af_nicole",
+    "name": "Nicole",
+    "language": "en-us",
+    "gender": "Female",
+    "traits": "🎧",
+    "targetQuality": "B",
+    "overallGrade": "B-",
+    "sample": "kokoro-af_nicole.wav"
+  },
+  {
+    "id": "af_nova",
+    "name": "Nova",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "B",
+    "overallGrade": "C",
+    "sample": "kokoro-af_nova.wav"
+  },
+  {
+    "id": "af_river",
+    "name": "River",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-af_river.wav"
+  },
+  {
+    "id": "af_sarah",
+    "name": "Sarah",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "B",
+    "overallGrade": "C+",
+    "sample": "kokoro-af_sarah.wav"
+  },
+  {
+    "id": "af_sky",
+    "name": "Sky",
+    "language": "en-us",
+    "gender": "Female",
+    "targetQuality": "B",
+    "overallGrade": "C-",
+    "sample": "kokoro-af_sky.wav"
+  },
+  {
+    "id": "am_adam",
+    "name": "Adam",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "D",
+    "overallGrade": "F+",
+    "sample": "kokoro-am_adam.wav"
+  },
+  {
+    "id": "am_echo",
+    "name": "Echo",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-am_echo.wav"
+  },
+  {
+    "id": "am_eric",
+    "name": "Eric",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-am_eric.wav"
+  },
+  {
+    "id": "am_fenrir",
+    "name": "Fenrir",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "B",
+    "overallGrade": "C+",
+    "sample": "kokoro-am_fenrir.wav"
+  },
+  {
+    "id": "am_liam",
+    "name": "Liam",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-am_liam.wav"
+  },
+  {
+    "id": "am_michael",
+    "name": "Michael",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "B",
+    "overallGrade": "C+",
+    "sample": "kokoro-am_michael.wav"
+  },
+  {
+    "id": "am_onyx",
+    "name": "Onyx",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-am_onyx.wav"
+  },
+  {
+    "id": "am_puck",
+    "name": "Puck",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "B",
+    "overallGrade": "C+",
+    "sample": "kokoro-am_puck.wav"
+  },
+  {
+    "id": "am_santa",
+    "name": "Santa",
+    "language": "en-us",
+    "gender": "Male",
+    "targetQuality": "C",
+    "overallGrade": "D-",
+    "sample": "kokoro-am_santa.wav"
+  },
+  {
+    "id": "bf_emma",
+    "name": "Emma",
+    "language": "en-gb",
+    "gender": "Female",
+    "traits": "🚺",
+    "targetQuality": "B",
+    "overallGrade": "B-",
+    "sample": "kokoro-bf_emma.wav"
+  },
+  {
+    "id": "bf_isabella",
+    "name": "Isabella",
+    "language": "en-gb",
+    "gender": "Female",
+    "targetQuality": "B",
+    "overallGrade": "C",
+    "sample": "kokoro-bf_isabella.wav"
+  },
+  {
+    "id": "bm_george",
+    "name": "George",
+    "language": "en-gb",
+    "gender": "Male",
+    "targetQuality": "B",
+    "overallGrade": "C",
+    "sample": "kokoro-bm_george.wav"
+  },
+  {
+    "id": "bm_lewis",
+    "name": "Lewis",
+    "language": "en-gb",
+    "gender": "Male",
+    "targetQuality": "C",
+    "overallGrade": "D+",
+    "sample": "kokoro-bm_lewis.wav"
+  },
+  {
+    "id": "bf_alice",
+    "name": "Alice",
+    "language": "en-gb",
+    "gender": "Female",
+    "traits": "🚺",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-bf_alice.wav"
+  },
+  {
+    "id": "bf_lily",
+    "name": "Lily",
+    "language": "en-gb",
+    "gender": "Female",
+    "traits": "🚺",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-bf_lily.wav"
+  },
+  {
+    "id": "bm_daniel",
+    "name": "Daniel",
+    "language": "en-gb",
+    "gender": "Male",
+    "traits": "🚹",
+    "targetQuality": "C",
+    "overallGrade": "D",
+    "sample": "kokoro-bm_daniel.wav"
+  },
+  {
+    "id": "bm_fable",
+    "name": "Fable",
+    "language": "en-gb",
+    "gender": "Male",
+    "traits": "🚹",
+    "targetQuality": "B",
+    "overallGrade": "C",
+    "sample": "kokoro-bm_fable.wav"
+  }
+]

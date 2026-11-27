@@ -1,0 +1,1056 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Episode Review</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      color: #17212b;
+      background: #f3f6f8;
+      font-synthesis: none;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; min-width: 320px; }
+    header {
+      display: flex; align-items: center; justify-content: space-between; gap: 20px;
+      padding: 22px max(24px, calc((100% - 1120px) / 2)); background: #fff;
+      border-bottom: 1px solid #e3e9ed;
+    }
+    .brand { display: flex; align-items: center; gap: 12px; }
+    .brand-mark {
+      display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px;
+      color: #fff; background: #087e8b; font-size: 20px; font-weight: 800;
+    }
+    .generate-next { color: #fff; background: #087e8b; }
+    .generate-next:hover { background: #066b76; }
+    .generation-indicator { display: none; margin: 14px 0; padding: 11px 14px; border-radius: 9px; color: #155e75; background: #e0f2fe; font-size: 13px; font-weight: 650; }
+    h1 { margin: 0; font-size: 19px; letter-spacing: -.3px; }
+    .subtitle { margin-top: 3px; color: #74818b; font-size: 12px; }
+    main { max-width: 1120px; margin: 34px auto; padding: 0 24px 60px; }
+    .toolbar {
+      display: grid; grid-template-columns: minmax(240px, 1fr) 220px; gap: 14px;
+      align-items: end; padding: 20px; background: #fff; border: 1px solid #e3e9ed;
+      border-radius: 14px; box-shadow: 0 2px 8px #162b3a08;
+    }
+    label { display: block; margin-bottom: 7px; color: #596873; font-size: 12px; font-weight: 700; }
+    select, input, textarea {
+      width: 100%; padding: 11px 12px; border: 1px solid #d5dfe5; border-radius: 8px;
+      background: #fff; color: #17212b; font: inherit; outline: none;
+    }
+    select:focus, input:focus, textarea:focus { border-color: #07818e; box-shadow: 0 0 0 3px #07818e18; }
+    .summary { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; margin: 18px 2px; }
+    .count { color: #74818b; font-size: 13px; margin-right: auto; }
+    .pill, .badge { display: inline-flex; align-items: center; border-radius: 99px; padding: 5px 10px; font-size: 11px; font-weight: 700; }
+    .pill { border: 1px solid #dbe3e7; color: #64737d; background: #fff; }
+    .pill.generated, .badge.generated { color: #805a0b; background: #fff4d8; }
+    .pill.updated, .badge.updated { color: #086c76; background: #dff5f5; }
+    .pill.validated, .badge.validated { color: #24744d; background: #e2f5e9; }
+    .editor-head { display: flex; align-items: center; justify-content: space-between; gap: 14px; margin: 28px 2px 15px; }
+    .editor-head h2 { margin: 0; font-size: 20px; letter-spacing: -.4px; }
+    .episode-meta { margin-top: 4px; color: #71808a; font-size: 13px; }
+    .actions { display: flex; gap: 9px; }
+    .render-options { display: flex; align-items: flex-end; justify-content: flex-end; gap: 10px; margin: -4px 2px 15px; }
+    .resolution-picker { width: 190px; }
+    button { border: 0; border-radius: 8px; padding: 10px 15px; font: inherit; font-size: 13px; font-weight: 700; cursor: pointer; }
+    button:disabled { opacity: .6; cursor: wait; }
+    .generate { color: #155e75; background: #e0f2fe; }
+    .generate:hover { background: #cceafa; }
+    .save { color: #fff; background: #087e8b; }
+    .save:hover { background: #066b76; }
+    .validate { color: #24744d; background: #e2f5e9; }
+    .validate:hover { background: #d2efdd; }
+    .question {
+      display: grid; grid-template-columns: 44px minmax(0, 1fr); gap: 14px;
+      margin-bottom: 12px; padding: 18px; background: #fff;
+      border: 1px solid #e3e9ed; border-radius: 12px;
+    }
+    .number { display: grid; place-items: center; width: 34px; height: 34px; border-radius: 10px; background: #e8f4f4; color: #087e8b; font-weight: 800; font-size: 13px; }
+    .question-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    .question input { font-size: 14px; }
+    .question-label { display: flex; justify-content: space-between; gap: 8px; color: #74818b; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+    .question-label span { color: #9aa5ac; font-weight: 500; text-transform: none; letter-spacing: 0; }
+    .field { display: grid; gap: 6px; }
+    .production {
+      display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px;
+      margin: 0 0 18px;
+    }
+    .production-heading { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 9px; color: #596873; font-size: 13px; font-weight: 750; }
+    .refresh-status { display: inline-flex; align-items: center; gap: 7px; padding: 7px 10px; color: #155e75; background: #e0f2fe; }
+    .refresh-status:hover { background: #cceafa; }
+    .refresh-status:disabled { opacity: .6; cursor: wait; }
+    .refresh-status svg { width: 15px; height: 15px; }
+    .refresh-status.refreshing svg { animation: refresh-spin .75s linear infinite; }
+    @keyframes refresh-spin { to { transform: rotate(360deg); } }
+    .production-card { padding: 15px 17px; background: #fff; border: 1px solid #e3e9ed; border-radius: 12px; }
+    .production-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 750; }
+    .production-stage { margin-top: 7px; color: #087e8b; font-size: 13px; font-weight: 700; }
+    .production-detail { margin-top: 4px; color: #74818b; font-size: 12px; overflow-wrap: anywhere; }
+    .job-state { padding: 4px 8px; border-radius: 99px; font-size: 10px; font-weight: 750; text-transform: uppercase; }
+    .job-state.pending { color: #65747d; background: #eef2f4; }
+    .job-state.running { color: #155e75; background: #e0f2fe; }
+    .job-state.complete { color: #24744d; background: #e2f5e9; }
+    .job-state.failed { color: #a52e2e; background: #fde7e7; }
+    .validation-result { margin: 0 0 16px; padding: 14px 16px; border: 1px solid; border-radius: 10px; font-size: 13px; }
+    .validation-result.valid { color: #24744d; background: #e2f5e9; border-color: #b7e4c7; }
+    .validation-result.invalid { color: #8e2f2f; background: #fff0f0; border-color: #f0caca; }
+    .validation-result ul { margin: 9px 0 0; padding-left: 20px; }
+    .validation-result li + li { margin-top: 5px; }
+    .challenge-card { margin-bottom: 18px; padding: 18px; background: #fff; border: 1px solid #e3e9ed; border-radius: 12px; }
+    .challenge-card h3 { margin: 0 0 14px; font-size: 14px; }
+    .thumbnail-preview-card { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(180px, .6fr); gap: 16px; margin-bottom: 18px; padding: 18px; background: #fff; border: 1px solid #e3e9ed; border-radius: 12px; }
+    .thumbnail-preview-card h3 { margin: 0 0 10px; font-size: 14px; }
+    .thumbnail-preview-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .thumbnail-preview-grid img { display: block; width: 100%; height: auto; border: 1px solid #dce5e9; border-radius: 8px; background: #edf2f4; }
+    .thumbnail-preview-grid-full { display: block; width: 100%; height: auto; border: 1px solid #dce5e9; border-radius: 8px; background: #edf2f4; }
+    .thumbnail-preview-placeholder { display: grid; place-items: center; min-height: 180px; color: #71808a; background: #edf2f4; border: 1px solid #dce5e9; border-radius: 8px; text-align: center; }
+    .thumbnail-preview-shorts { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+    .thumbnail-preview-shorts img { aspect-ratio: 9 / 16; object-fit: cover; }
+    .review-panes { display: grid; gap: 10px; margin: 0 0 18px; }
+    .review-pane { background: #fff; border: 1px solid #e3e9ed; border-radius: 12px; }
+    .review-pane summary { display: flex; align-items: center; justify-content: space-between; padding: 14px 16px; color: #596873; font-size: 13px; font-weight: 800; cursor: pointer; }
+    .review-pane-body { padding: 0 16px 16px; }
+    .metadata-grid { display: grid; grid-template-columns: 150px minmax(0, 1fr); gap: 8px 12px; margin: 0; font-size: 13px; }
+    .metadata-grid dt { color: #74818b; font-weight: 750; }
+    .metadata-grid dd { margin: 0; white-space: pre-wrap; overflow-wrap: anywhere; }
+    .video-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .video-grid article { min-width: 0; }
+    .video-grid h4 { margin: 0 0 7px; font-size: 12px; }
+    .video-grid video { display: block; width: 100%; max-height: 300px; border-radius: 8px; background: #edf2f4; }
+    .video-links { display: grid; gap: 6px; }
+    .video-links a { color: #087e8b; font-size: 12px; font-weight: 700; overflow-wrap: anywhere; }
+    .choices { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; grid-column: 1 / -1; }
+    .choices-heading { grid-column: 1 / -1; margin: 3px 0 0; color: #74818b; font-size: 11px; font-weight: 700; }
+    .choice { display: flex; align-items: center; gap: 7px; padding: 6px; border: 1px solid #e3e9ed; border-radius: 8px; }
+    .choice input[type="radio"] { width: auto; margin: 0; accent-color: #087e8b; }
+    .choice input[type="text"] { min-width: 0; padding: 7px; }
+    .flag-preview { flex: 0 0 36px; width: 36px; height: 24px; object-fit: contain; border-radius: 3px; }
+    .answer-value { display: flex; align-items: center; gap: 8px; }
+    .answer-value input { flex: 1; min-width: 0; }
+    .choice-odd { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .challenge-fields { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    #notice { min-height: 22px; margin: 14px 2px 0; color: #24744d; font-size: 13px; }
+    #notice.error { color: #b73535; }
+    .empty { padding: 45px 20px; text-align: center; background: #fff; border: 1px solid #e3e9ed; border-radius: 12px; color: #71808a; }
+    .hint { margin: 14px 2px; color: #87939b; font-size: 12px; }
+    .episode-library { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; margin: 18px 0 28px; }
+    .review-tabs { display: flex; gap: 8px; margin: 18px 2px 14px; }
+    .review-tab { color: #64737d; background: #eaf0f2; }
+    .review-tab.active { color: #fff; background: #087e8b; }
+    .tab-panel.hidden { display: none; }
+    .episode-card { overflow: hidden; background: #fff; border: 1px solid #e3e9ed; border-radius: 14px; box-shadow: 0 2px 8px #162b3a08; }
+    .episode-card.selected { border-color: #087e8b; box-shadow: 0 0 0 3px #087e8b18; }
+    .episode-thumbnail { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #edf2f4; }
+    .episode-thumbnail-placeholder { display: grid; place-items: center; width: 100%; aspect-ratio: 16 / 9; color: #71808a; background: linear-gradient(135deg, #edf4f5, #f7f9fa); font-weight: 700; }
+    .episode-card-body { padding: 18px; }
+    .episode-card-heading { display: flex; align-items: flex-start; justify-content: space-between; gap: 10px; }
+    .episode-card-heading h2 { margin: 0; font-size: 18px; line-height: 1.25; }
+    .episode-card-number { flex: none; color: #087e8b; font-size: 12px; font-weight: 800; }
+    .episode-card-topic { margin: 7px 0 14px; color: #71808a; font-size: 12px; }
+    .detail-grid { display: grid; grid-template-columns: 92px minmax(0, 1fr); gap: 7px 10px; margin: 12px 0; font-size: 12px; }
+    .detail-grid dt { color: #74818b; font-weight: 750; }
+    .detail-grid dd { margin: 0; overflow-wrap: anywhere; }
+    .episode-description { max-height: 180px; overflow: auto; margin: 12px 0 0; color: #43545f; font-size: 13px; line-height: 1.55; white-space: pre-line; }
+    .tag-list { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; }
+    .tag { padding: 4px 8px; border-radius: 99px; color: #52646f; background: #edf2f4; font-size: 10px; font-weight: 700; }
+    .thumbnail-selector-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+    .thumbnail-version-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+    .thumbnail-version-grid img { width: 100%; border-radius: 8px; border: 1px solid #dbe3e7; background: #edf2f4; }
+    .thumbnail-version-grid .full { grid-column: span 3; aspect-ratio: 16 / 9; object-fit: cover; }
+    .library-toggle { margin: 18px 2px 8px; color: #087e8b; background: #e5f3f4; }
+    .library-toggle:hover { background: #d7edef; }
+    .library-hidden { display: none; }
+    @media (max-width: 640px) {
+      header { padding: 18px 20px; }
+      header { align-items: flex-start; flex-direction: column; }
+      .generate-next { width: 100%; }
+      main { margin-top: 20px; padding: 0 14px 40px; }
+      .toolbar { grid-template-columns: 1fr; padding: 15px; }
+      .editor-head { align-items: flex-start; flex-direction: column; }
+      .actions { width: 100%; }
+      .actions button { flex: 1; }
+      .question { grid-template-columns: 32px minmax(0, 1fr); gap: 9px; padding: 13px; }
+      .question-fields { grid-template-columns: 1fr; }
+      .production, .challenge-fields { grid-template-columns: 1fr; }
+      .choices { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .choice-odd { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+      .episode-library { grid-template-columns: 1fr; }
+      .thumbnail-selector-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="brand-mark">Q</div>
+      <div><h1>Episode review</h1><div class="subtitle">Review and refine your quiz questions</div></div>
+    </div>
+    <button class="generate-next" id="generate-next-button">Generate next episode</button>
+  </header>
+  <main>
+    <section class="toolbar" aria-label="Episode selection">
+      <div>
+        <label for="episode-select">Episode</label>
+        <select id="episode-select"><option>Loading episodes…</option></select>
+      </div>
+      <div>
+        <label for="filter-select">Show episodes</label>
+        <select id="filter-select">
+          <option value="all">All episodes</option>
+          <option value="new">New · not validated</option>
+          <option value="validated">Validated</option>
+          <option value="generated">Generated</option>
+        </select>
+      </div>
+    </section>
+    <div id="generation-indicator" class="generation-indicator" role="status" aria-live="polite"></div>
+    <div class="summary">
+      <span class="count" id="episode-count"></span>
+      <span class="pill generated" id="generated-count"></span>
+      <span class="pill updated" id="updated-count"></span>
+      <span class="pill validated" id="validated-count"></span>
+    </div>
+    <nav class="review-tabs" aria-label="Episode review tabs">
+      <button type="button" class="review-tab" id="library-tab" data-tab="library">Episode library</button>
+      <button type="button" class="review-tab active" id="editor-tab" data-tab="editor">Episode editor</button>
+    </nav>
+    <section id="episode-library-panel" class="tab-panel hidden" data-panel="library">
+      <section id="episode-library" class="episode-library" aria-label="Episode library"></section>
+    </section>
+    <section id="editor-panel" class="tab-panel" data-panel="editor">
+      <section id="workspace"></section>
+    </section>
+    <div id="notice" role="status" aria-live="polite"></div>
+  </main>
+  <script>
+    const episodeSelect = document.querySelector('#episode-select');
+    const filterSelect = document.querySelector('#filter-select');
+    const workspace = document.querySelector('#workspace');
+    const notice = document.querySelector('#notice');
+    let episodes = [];
+    let selectedId = '';
+    let draft = null;
+    let dirty = false;
+    let activeTab = 'editor';
+    let activeFilter = 'all';
+    let activeJob = null;
+    let queuedJobs = [];
+    let selectedVideoResolution = '1080p';
+    let validationBusy = false;
+    const validationResults = new Map();
+    const validationStorageKey = 'quiz-kitz-validated-episodes';
+    let validatedIds = new Set();
+    try {
+      const savedValidations = JSON.parse(localStorage.getItem(validationStorageKey) || '[]');
+      if (!Array.isArray(savedValidations) || savedValidations.some((id) => typeof id !== 'string')) {
+        throw new Error('Stored validation status has an invalid format.');
+      }
+      validatedIds = new Set(savedValidations);
+    } catch (error) {
+      showNotice(`Could not load browser-only validation status: ${error.message}`, true);
+    }
+
+    const statusLabels = { generated: 'Not validated', updated: 'Updated', validated: 'Validated' };
+    const countryFlagCodes = {
+      albania: 'al', argentina: 'ar', australia: 'au', bahamas: 'bs', barbados: 'bb',
+      belize: 'bz', bermuda: 'bm', bhutan: 'bt', brazil: 'br', canada: 'ca', chile: 'cl',
+      china: 'cn', egypt: 'eg', ethiopia: 'et', germany: 'de', india: 'in', iraq: 'iq',
+      italy: 'it', japan: 'jp', jordan: 'jo', lebanon: 'lb', mexico: 'mx', montenegro: 'me',
+      nepal: 'np', paraguay: 'py', russia: 'ru', serbia: 'rs', 'sri lanka': 'lk',
+      syria: 'sy', thailand: 'th', usa: 'us', 'united states': 'us', uruguay: 'uy',
+    };
+    const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
+      '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+    })[char]);
+    const effectiveStatus = (episode) => episode?.reviewStatus === 'updated' ? 'updated' : 'generated';
+    function activateTab(tabName) {
+      activeTab = tabName;
+      document.querySelectorAll('[data-tab]').forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.tab === tabName);
+      });
+      document.querySelectorAll('[data-panel]').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.panel !== tabName);
+      });
+    }
+    const answerFor = (question) => {
+      if (question.mode === 'multiple-choice') return question.options?.[question.correctIndex] ?? question.ttsAnswer ?? '';
+      if (question.mode === 'odd-one-out') return question.ttsAnswer ?? '';
+      return question.answer ?? question.ttsAnswer ?? '';
+    };
+    const flagCodeFor = (value) => {
+      const characters = Array.from(String(value ?? '').trim());
+      if (characters.length === 2) {
+        const codePoints = characters.map((character) => character.codePointAt(0));
+        if (codePoints.every((codePoint) => codePoint >= 0x1f1e6 && codePoint <= 0x1f1ff)) {
+          return String.fromCharCode(...codePoints.map((codePoint) => codePoint - 0x1f1e6 + 97));
+        }
+      }
+      return countryFlagCodes[String(value ?? '').trim().toLowerCase()];
+    };
+    const flagPreviewMarkup = (value, enabled) => enabled
+      ? `<img class="flag-preview" data-flag-preview alt="" ${flagCodeFor(value) ? `src="/images/flags/${flagCodeFor(value)}.png"` : 'hidden'}>`
+      : '';
+    const updateFlagPreview = (input, value) => {
+      const preview = input.closest('.choice, .answer-value')?.querySelector('[data-flag-preview]');
+      if (!preview) return;
+      const code = flagCodeFor(value);
+      preview.hidden = !code;
+      if (code) preview.src = `/images/flags/${code}.png`;
+    };
+    const productionLabel = (job) => {
+      if (!job || job.status === 'pending') return 'Not started';
+      if (job.status === 'queued') return 'Queued';
+      if (job.status === 'running') return job.stage || 'In progress';
+      if (job.status === 'complete') return 'Complete';
+      return 'Failed';
+    };
+    const validationKey = (id, episodeNumber) => `${id}:${episodeNumber ?? 0}`;
+    const isValidated = (item) => validatedIds.has(validationKey(item.id, item.episodeNumber));
+    const reviewStatusFor = (item) => isValidated(item) ? 'validated' : effectiveStatus(item.episode);
+
+    function saveValidationState() {
+      try {
+        localStorage.setItem(validationStorageKey, JSON.stringify([...validatedIds]));
+      } catch (error) {
+        showNotice(`Validation passed, but browser-only status could not be saved: ${error.message}`, true);
+      }
+    }
+
+    function invalidateValidation() {
+      const selected = episodes.find((item) => item.id === selectedId);
+      if (!selected) return;
+      validatedIds.delete(validationKey(selected.id, draft?.episodeNumber ?? selected.episodeNumber));
+      if (validationResults.get(selected.id)?.valid) validationResults.delete(selected.id);
+      saveValidationState();
+      renderSummary();
+      renderEpisodeOptions();
+      renderValidationResult();
+      const badge = workspace.querySelector('.episode-meta .badge');
+      if (badge) {
+        const status = effectiveStatus(draft);
+        badge.className = `badge ${status}`;
+        badge.textContent = statusLabels[status];
+      }
+    }
+    const optionMarkup = (question, index) => {
+      if (question.mode === 'multiple-choice') {
+        return `<div class="choices-heading">Answer options · select the correct answer</div><div class="choices">${question.options.map((option, optionIndex) => `
+          <label class="choice">
+            <input type="radio" name="correct-${index}" data-index="${index}" data-field="correct-index" value="${optionIndex}" ${optionIndex === question.correctIndex ? 'checked' : ''} aria-label="Mark ${String.fromCharCode(65 + optionIndex)} as correct">
+            ${flagPreviewMarkup(option, draft.topic === 'National Flags')}
+            <input type="text" data-index="${index}" data-field="option" data-option-index="${optionIndex}" value="${escapeHtml(option)}" aria-label="Option ${String.fromCharCode(65 + optionIndex)}">
+          </label>`).join('')}</div>`;
+      }
+      if (question.mode === 'odd-one-out') {
+        return `<div class="choices-heading">Grid options · select the odd one out</div><div class="choices choice-odd">${question.grid.map((option, optionIndex) => `
+          <label class="choice">
+            <input type="radio" name="odd-${index}" data-index="${index}" data-field="odd-index" value="${optionIndex}" ${optionIndex === question.oddIndex ? 'checked' : ''} aria-label="Mark option ${optionIndex + 1} as the odd one out">
+            ${flagPreviewMarkup(option, draft.topic === 'National Flags')}
+            <input type="text" data-index="${index}" data-field="grid-option" data-option-index="${optionIndex}" value="${escapeHtml(option)}" aria-label="Grid option ${optionIndex + 1}">
+          </label>`).join('')}</div>`;
+      }
+      return '';
+    };
+
+    function renderSummary() {
+      const count = episodes.length;
+      const total = { generated: 0, updated: 0, validated: 0 };
+      for (const item of episodes) total[reviewStatusFor(item)]++;
+      document.querySelector('#episode-count').textContent = `${count} episode${count === 1 ? '' : 's'} found`;
+      document.querySelector('#generated-count').textContent = `${total.generated} not validated`;
+      document.querySelector('#updated-count').textContent = `${total.updated} updated`;
+      document.querySelector('#validated-count').textContent = `${total.validated} validated`;
+      renderEpisodeLibrary();
+    }
+
+    function renderEpisodeLibrary() {
+      const library = document.querySelector('#episode-library');
+      if (!library) return;
+      const visible = visibleEpisodes();
+      if (!visible.length) {
+        library.innerHTML = '<div class="empty">No episodes match this filter.</div>';
+        return;
+      }
+      library.innerHTML = visible.map((item) => {
+        const episode = item.episode;
+        const metadata = item.youtube;
+        const thumbnail = item.thumbnailUrl
+          ? `<img class="episode-thumbnail" src="${escapeHtml(item.thumbnailUrl)}" alt="Thumbnail for ${escapeHtml(item.title)}">`
+          : '<div class="episode-thumbnail-placeholder">Thumbnail not generated</div>';
+        const tags = metadata?.tags?.length
+          ? `<div class="tag-list">${metadata.tags.map((tag) => `<span class="tag">${escapeHtml(tag)}</span>`).join('')}</div>`
+          : '';
+        const youtubeTitle = metadata?.title
+          ? `<dt>YouTube title</dt><dd>${escapeHtml(metadata.title)}</dd>`
+          : '<dt>YouTube title</dt><dd>Not generated</dd>';
+        const youtubeDescription = metadata?.description
+          ? escapeHtml(metadata.description)
+          : 'YouTube description not generated.';
+        const status = isValidated(item) ? 'validated' : effectiveStatus(episode);
+        const versionMarkup = item.thumbnailVersions?.length
+          ? `<div class="thumbnail-version-grid">
+              ${item.thumbnailVersions.map((version) => `
+                <img class="full" src="${escapeHtml(version.thumbnailUrl)}" alt="Full thumbnail ${escapeHtml(version.name)}" title="${escapeHtml(version.generatedAt || version.name)}">
+                <img src="${escapeHtml(version.shortPart1Url)}" alt="Short 1 thumbnail ${escapeHtml(version.name)}">
+                <img src="${escapeHtml(version.shortPart2Url)}" alt="Short 2 thumbnail ${escapeHtml(version.name)}">
+              `).join('')}
+            </div>`
+          : '';
+        return `<article class="episode-card ${item.id === selectedId ? 'selected' : ''}" data-library-id="${escapeHtml(item.id)}">
+          ${thumbnail}
+          <div class="episode-card-body">
+            <div class="episode-card-heading">
+              <h2>${item.episodeNumber ? `Episode ${item.episodeNumber}: ` : ''}${escapeHtml(item.title)}</h2>
+              <span class="pill ${status}">${statusLabels[status]}</span>
+            </div>
+            <div class="episode-card-topic">${escapeHtml(episode.topic || item.topic || 'General quiz')} · ${item.questionCount} questions · ${episode.subTitle || episode.subtitle ? escapeHtml(episode.subTitle || episode.subtitle) : 'Quiz episode'}</div>
+            <dl class="detail-grid">
+              ${youtubeTitle}
+              <dt>Topic</dt><dd>${escapeHtml(episode.topic || 'General quiz')}</dd>
+              <dt>Questions</dt><dd>${item.questionCount}</dd>
+              <dt>Viewer challenge</dt><dd>${escapeHtml(episode.viewerChallenge?.question || 'Not set')}</dd>
+              <dt>Answer</dt><dd>${escapeHtml(episode.viewerChallenge?.answer || 'Not set')}</dd>
+              <dt>Production</dt><dd>Audio: ${escapeHtml(productionLabel(item.production?.audio))} · Thumbnails: ${escapeHtml(productionLabel(item.production?.thumbnails))} · Video: ${escapeHtml(productionLabel(item.production?.video))}</dd>
+            </dl>
+            <div class="episode-description"><strong>Description</strong>\n${youtubeDescription}</div>
+            ${tags}
+            ${versionMarkup ? `<div class="choices-heading">Thumbnail generations</div>${versionMarkup}` : ''}
+          </div>
+        </article>`;
+      }).join('');
+      library.querySelectorAll('[data-library-id]').forEach((card) => {
+        card.addEventListener('click', () => {
+          if (dirty && !window.confirm('Discard your unsaved changes?')) return;
+          selectedId = card.dataset.libraryId;
+          episodeSelect.value = selectedId;
+          draft = structuredClone(episodes.find((item) => item.id === selectedId)?.episode ?? null);
+          dirty = false;
+          renderEditor();
+          renderEpisodeLibrary();
+          activateTab('editor');
+          updateControlStates();
+        });
+      });
+    }
+
+    function visibleEpisodes() {
+      const filter = filterSelect.value;
+      return episodes.filter((item) => {
+        const status = reviewStatusFor(item);
+        if (filter === 'new') return !isValidated(item);
+        if (filter === 'validated') return isValidated(item);
+        if (filter === 'generated') return status === 'generated';
+        return true;
+      });
+    }
+
+    function updateSelect() {
+      const visible = visibleEpisodes();
+      if (!visible.some((item) => item.id === selectedId)) selectedId = visible[0]?.id ?? '';
+      renderEpisodeOptions(visible);
+      if (!draft || !visible.some((item) => item.id === selectedId)) {
+        const selected = visible.find((item) => item.id === selectedId);
+        draft = selected ? structuredClone(selected.episode) : null;
+        dirty = false;
+      }
+      renderEpisodeLibrary();
+      renderEditor();
+      updateControlStates();
+    }
+
+    function renderEpisodeOptions(visible = visibleEpisodes()) {
+      episodeSelect.innerHTML = visible.length
+        ? visible.map((item) => `<option value="${escapeHtml(item.id)}" ${item.id === selectedId ? 'selected' : ''}>${item.episodeNumber ? `Episode ${item.episodeNumber}` : 'Current episode'} · ${escapeHtml(item.title)} · ${statusLabels[reviewStatusFor(item)]} · Questions: ${escapeHtml(productionLabel(item.production?.questions))} · Audio: ${escapeHtml(productionLabel(item.production?.audio))} · Thumbnails: ${escapeHtml(productionLabel(item.production?.thumbnails))} · Video: ${escapeHtml(productionLabel(item.production?.video))}</option>`).join('')
+        : '<option value="">No episodes match this filter</option>';
+    }
+
+    function renderEditor() {
+      const selected = episodes.find((item) => item.id === selectedId);
+      if (!selected || !draft) {
+        workspace.innerHTML = '<div class="empty">There are no episodes in this filter.</div>';
+        return;
+      }
+      const status = validatedIds.has(validationKey(selected.id, draft.episodeNumber))
+        ? 'validated' : effectiveStatus(draft);
+      const episodeDirectoryName = `episode-${String(selected.episodeNumber || 0).padStart(4, '0')}`;
+      const fullThumbnailUrl = selected.thumbnailUrl || `/out/${episodeDirectoryName}/thumbnail.png`;
+      const short1ThumbnailUrl = `/out/${episodeDirectoryName}/short-thumbnail-part-1.png`;
+      const short2ThumbnailUrl = `/out/${episodeDirectoryName}/short-thumbnail-part-2.png`;
+      const metadata = selected.youtube;
+      const metadataTags = metadata?.tags?.length ? metadata.tags.join(', ') : 'Not set';
+      const metadataDescription = metadata?.description || 'YouTube description not generated.';
+      const fullVideoUrl = `/out/${episodeDirectoryName}/final-${selectedVideoResolution}.mp4`;
+      const short1VideoUrl = `/out/${episodeDirectoryName}/final-short-part-1-${selectedVideoResolution}.mp4`;
+      const short2VideoUrl = `/out/${episodeDirectoryName}/final-short-part-2-${selectedVideoResolution}.mp4`;
+      const videoReady = selected.production?.video?.status === 'complete';
+      const thumbnailVersions = selected.thumbnailVersions?.length
+        ? `<div class="thumbnail-preview-grid">
+            ${selected.thumbnailVersions.map((version) => `
+              <img src="${escapeHtml(version.thumbnailUrl)}" alt="Full thumbnail ${escapeHtml(version.name)}" title="${escapeHtml(version.generatedAt || version.name)}">
+              <img src="${escapeHtml(version.shortPart1Url)}" alt="Short 1 thumbnail ${escapeHtml(version.name)}">
+              <img src="${escapeHtml(version.shortPart2Url)}" alt="Short 2 thumbnail ${escapeHtml(version.name)}">
+            `).join('')}
+          </div>`
+        : '<div class="thumbnail-preview-placeholder">No thumbnail versions</div>';
+      workspace.innerHTML = `
+        <div class="editor-head">
+          <div>
+            <h2>Episode ${selected.episodeNumber || ''}: ${escapeHtml(draft.episodeTitle || selected.title)}</h2>
+            <div class="episode-meta">${escapeHtml(draft.topic || '')} · ${draft.questions.length} questions · <span class="badge ${status}">${statusLabels[status]}</span></div>
+          </div>
+          <div class="actions">
+            <button class="generate" id="generate-audio-button">Generate audio</button>
+            <button class="generate" id="generate-video-button">Generate video</button>
+            <button class="validate" id="validate-button">Validate episode</button>
+            <button class="save" id="save-button">Save changes</button>
+          </div>
+        </div>
+        <div class="render-options">
+            <button class="generate" id="generate-thumbnails-button">Regenerate thumbnails</button>
+          <label class="resolution-picker" for="video-resolution">Video resolution
+            <select id="video-resolution">
+              <option value="720p" ${selectedVideoResolution === '720p' ? 'selected' : ''}>720p · smaller file</option>
+              <option value="1080p" ${selectedVideoResolution === '1080p' ? 'selected' : ''}>1080p · recommended</option>
+              <option value="1440p" ${selectedVideoResolution === '1440p' ? 'selected' : ''}>1440p · high quality</option>
+              <option value="4k" ${selectedVideoResolution === '4k' ? 'selected' : ''}>4K · largest file</option>
+            </select>
+          </label>
+        </div>
+        <div class="review-panes">
+          <details class="review-pane" open>
+            <summary>Thumbnails</summary>
+            <div class="review-pane-body">
+              <section class="thumbnail-preview-card">
+                <div>
+                  <h3>Episode thumbnails</h3>
+                  ${selected.thumbnailUrl
+                    ? `<img class="thumbnail-preview-grid-full" src="${escapeHtml(fullThumbnailUrl)}" alt="Generated thumbnail for ${escapeHtml(draft.episodeTitle || selected.title)}">`
+                    : '<div class="thumbnail-preview-placeholder">Thumbnail not generated</div>'}
+                </div>
+                <div>
+                  <h3>Short thumbnails</h3>
+                  ${selected.production?.thumbnails?.status === 'complete'
+                    ? `<div class="thumbnail-preview-shorts">
+                        <img src="${escapeHtml(short1ThumbnailUrl)}" alt="Short 1 thumbnail">
+                        <img src="${escapeHtml(short2ThumbnailUrl)}" alt="Short 2 thumbnail">
+                      </div>`
+                    : '<div class="thumbnail-preview-placeholder">Short thumbnails not generated</div>'}
+                </div>
+              </section>
+              <h3>Thumbnail generations</h3>
+              ${thumbnailVersions}
+            </div>
+          </details>
+          <details class="review-pane">
+            <summary>YouTube metadata</summary>
+            <div class="review-pane-body">
+              <dl class="metadata-grid">
+                <dt>YouTube title</dt><dd>${escapeHtml(metadata?.title || 'Not generated')}</dd>
+                <dt>Description</dt><dd>${escapeHtml(metadataDescription)}</dd>
+                <dt>Tags</dt><dd>${escapeHtml(metadataTags)}</dd>
+                <dt>Category</dt><dd>${escapeHtml(metadata?.categoryId || 'Not set')}</dd>
+              </dl>
+            </div>
+          </details>
+          <details class="review-pane">
+            <summary>Generated videos</summary>
+            <div class="review-pane-body">
+              ${videoReady
+                ? `<div class="video-grid">
+                    <article><h4>Full episode · ${escapeHtml(selectedVideoResolution)}</h4><video controls preload="metadata" src="${escapeHtml(fullVideoUrl)}"></video></article>
+                    <article><h4>Short 1 · ${escapeHtml(selectedVideoResolution)}</h4><video controls preload="metadata" src="${escapeHtml(short1VideoUrl)}"></video></article>
+                    <article><h4>Short 2 · ${escapeHtml(selectedVideoResolution)}</h4><video controls preload="metadata" src="${escapeHtml(short2VideoUrl)}"></video></article>
+                  </div>
+                  <div class="video-links">
+                    ${['720p', '1080p', '1440p', '4k'].map((resolution) => `
+                      <a href="/out/${episodeDirectoryName}/final-${resolution}.mp4" target="_blank" rel="noreferrer">Open full video · ${resolution}</a>
+                      <a href="/out/${episodeDirectoryName}/final-short-part-1-${resolution}.mp4" target="_blank" rel="noreferrer">Open short 1 · ${resolution}</a>
+                      <a href="/out/${episodeDirectoryName}/final-short-part-2-${resolution}.mp4" target="_blank" rel="noreferrer">Open short 2 · ${resolution}</a>
+                    `).join('')}
+                  </div>`
+                : '<div class="thumbnail-preview-placeholder">Videos not generated</div>'}
+            </div>
+          </details>
+        </div>
+        ${draft.viewerChallenge ? `<section class="challenge-card">
+          <h3>Viewer challenge</h3>
+          <div class="challenge-fields">
+            <label class="field"><span class="question-label">Challenge question</span>
+              <input data-challenge-field="question" value="${escapeHtml(draft.viewerChallenge.question)}">
+            </label>
+            <label class="field"><span class="question-label">Challenge answer</span>
+              <input data-challenge-field="answer" value="${escapeHtml(draft.viewerChallenge.answer)}">
+            </label>
+          </div>
+        </section>` : ''}
+        <section class="challenge-card">
+          <h3>Thumbnail featured questions</h3>
+          <div class="thumbnail-selector-grid">
+            ${[
+              ['landscapeQuestionIndex', 'Full episode thumbnail', draft.questions],
+              ['shortPart1QuestionIndex', 'Short 1 thumbnail', draft.questions.slice(0, 10)],
+              ['shortPart2QuestionIndex', 'Short 2 thumbnail', draft.questions.slice(10, 20)],
+            ].map(([field, label, choices]) => {
+              const selections = draft.thumbnailSelections || {};
+              const selectedIndex = field === 'shortPart1QuestionIndex'
+                ? selections[field] ?? -1
+                : selections[field] ?? -1;
+              return `<label class="field"><span class="question-label">${escapeHtml(label)}</span>
+                <select data-thumbnail-field="${escapeHtml(field)}">
+                  <option value="-1" ${selectedIndex < 0 ? 'selected' : ''}>Automatic selection</option>
+                  ${choices.map((question, index) => {
+                    const actualIndex = field === 'shortPart2QuestionIndex' ? index + 10 : index;
+                    return `<option value="${actualIndex}" ${selectedIndex === actualIndex ? 'selected' : ''}>${actualIndex + 1}. ${escapeHtml(question.prompt)}</option>`;
+                  }).join('')}
+                </select>
+              </label>`;
+            }).join('')}
+          </div>
+        </section>
+        <div id="validation-result"></div>
+        <div class="production-heading">
+          <span>Production status · ${escapeHtml(draft.episodeTitle || selected.title)}</span>
+          <button type="button" class="refresh-status" id="refresh-status-button" aria-label="Refresh selected episode status" title="Refresh selected episode status">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path>
+              <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+            </svg>
+            Refresh
+          </button>
+        </div>
+        <div id="production-status" class="production"></div>
+        <div id="questions"></div>
+        <div class="hint">Edits are written to the episode JSON file. Saving edits changes its status to Updated.</div>`;
+      renderValidationResult();
+      renderProduction();
+      document.querySelector('#questions').innerHTML = draft.questions.map((question, index) => `
+        <article class="question">
+          <div class="number">${index + 1}</div>
+          <div class="question-fields">
+            <label class="field"><span class="question-label">Question <span>${escapeHtml(question.mode || 'clue')} · ${escapeHtml(question.tier || '')}</span></span>
+              <input data-index="${index}" data-field="prompt" value="${escapeHtml(question.prompt)}">
+            </label>
+            <label class="field"><span class="question-label">Question audio text</span>
+              <input data-index="${index}" data-field="ttsPrompt" value="${escapeHtml(question.ttsPrompt ?? question.prompt)}">
+            </label>
+            ${question.mode === 'clue' ? `<label class="field"><span class="question-label">Clue</span>
+              <input data-index="${index}" data-field="clue" value="${escapeHtml(question.clue)}">
+            </label>` : ''}
+            ${question.mode !== 'multiple-choice' ? `<label class="field"><span class="question-label">${question.mode === 'odd-one-out' ? 'Answer / explanation' : 'Answer'}</span>
+              <span class="answer-value">${flagPreviewMarkup(answerFor(question), draft.topic === 'National Flags')}<input data-index="${index}" data-field="answer" value="${escapeHtml(answerFor(question))}"></span>
+            </label>` : ''}
+            <label class="field"><span class="question-label">Answer audio text</span>
+              <input data-index="${index}" data-field="ttsAnswer" value="${escapeHtml(question.ttsAnswer ?? answerFor(question))}">
+            </label>
+            ${optionMarkup(question, index)}
+          </div>
+        </article>`).join('');
+      document.querySelectorAll('[data-index]').forEach((input) => {
+        input.addEventListener('input', () => {
+          const question = draft.questions[Number(input.dataset.index)];
+          if (input.dataset.field === 'prompt') {
+            question.prompt = input.value;
+            if (Object.prototype.hasOwnProperty.call(question, 'ttsPrompt')) question.ttsPrompt = input.value;
+          }
+          else if (input.dataset.field === 'ttsPrompt') {
+            question.ttsPrompt = input.value;
+          }
+          else if (input.dataset.field === 'clue') {
+            question.clue = input.value;
+          }
+          else if (input.dataset.field === 'ttsAnswer') {
+            question.ttsAnswer = input.value;
+          }
+          else if (input.dataset.field === 'correct-index' || input.dataset.field === 'odd-index') return;
+          else if (input.dataset.field === 'option') {
+            const optionIndex = Number(input.dataset.optionIndex);
+            question.options[optionIndex] = input.value;
+            if (optionIndex === question.correctIndex) question.ttsAnswer = input.value;
+          } else if (input.dataset.field === 'grid-option') {
+            question.grid[Number(input.dataset.optionIndex)] = input.value;
+          } else if (input.dataset.field === 'answer' && question.mode === 'multiple-choice') {
+            question.options[question.correctIndex] = input.value;
+            question.ttsAnswer = input.value;
+          } else if (input.dataset.field === 'answer' && question.mode === 'odd-one-out') question.ttsAnswer = input.value;
+          else {
+            question.answer = input.value;
+            question.ttsAnswer = input.value;
+          }
+          if (input.dataset.field === 'option' || input.dataset.field === 'grid-option' || input.dataset.field === 'answer') {
+            updateFlagPreview(input, input.value);
+          }
+          dirty = true;
+          invalidateValidation();
+          updateControlStates();
+          notice.textContent = '';
+        });
+      });
+      document.querySelectorAll('[data-field="correct-index"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          if (!radio.checked) return;
+          const question = draft.questions[Number(radio.dataset.index)];
+          question.correctIndex = Number(radio.value);
+          question.ttsAnswer = question.options[question.correctIndex];
+          dirty = true;
+          invalidateValidation();
+          updateControlStates();
+        });
+      });
+      document.querySelectorAll('[data-field="odd-index"]').forEach((radio) => {
+        radio.addEventListener('change', () => {
+          if (!radio.checked) return;
+          draft.questions[Number(radio.dataset.index)].oddIndex = Number(radio.value);
+          dirty = true;
+          invalidateValidation();
+          updateControlStates();
+        });
+      });
+      document.querySelectorAll('[data-challenge-field]').forEach((input) => {
+        input.addEventListener('input', () => {
+          draft.viewerChallenge[input.dataset.challengeField] = input.value;
+          dirty = true;
+          invalidateValidation();
+          updateControlStates();
+        });
+      });
+      document.querySelectorAll('[data-thumbnail-field]').forEach((select) => {
+        select.addEventListener('change', () => {
+          draft.thumbnailSelections = draft.thumbnailSelections ?? {};
+          const value = Number(select.value);
+          draft.thumbnailSelections[select.dataset.thumbnailField] = value >= 0 ? value : undefined;
+          if (value < 0) delete draft.thumbnailSelections[select.dataset.thumbnailField];
+          dirty = true;
+          invalidateValidation();
+          updateControlStates();
+        });
+      });
+      document.querySelector('#refresh-status-button').addEventListener('click', () => refreshStatuses(true));
+      document.querySelector('#save-button').addEventListener('click', () => saveEpisode());
+      document.querySelector('#validate-button').addEventListener('click', () => runValidation());
+      document.querySelector('#generate-audio-button').addEventListener('click', () => startJob('audio'));
+      document.querySelector('#generate-thumbnails-button').addEventListener('click', () =>
+        startJob('thumbnails'),
+      );
+      document.querySelector('#video-resolution').addEventListener('change', (event) => {
+        selectedVideoResolution = event.target.value;
+      });
+      document.querySelector('#generate-video-button').addEventListener('click', () =>
+        startJob('video', selectedVideoResolution),
+      );
+    }
+
+    function renderValidationResult() {
+      const container = document.querySelector('#validation-result');
+      const selected = episodes.find((item) => item.id === selectedId);
+      if (!container || !selected) return;
+      const result = validationResults.get(selected.id) ??
+        (isValidated(selected) ? { valid: true, errors: [] } : null);
+      if (!result) {
+        container.innerHTML = '';
+        return;
+      }
+      container.innerHTML = result.valid
+        ? '<div class="validation-result valid">Validation passed. This status is stored in this browser only; the episode JSON was not changed.</div>'
+        : `<div class="validation-result invalid"><strong>Validation found ${result.errors.length} issue${result.errors.length === 1 ? '' : 's'}.</strong><ul>${result.errors.map((error) => `<li>${escapeHtml(error)}</li>`).join('')}</ul></div>`;
+    }
+
+    function renderProduction() {
+      const panel = document.querySelector('#production-status');
+      const selected = episodes.find((item) => item.id === selectedId);
+      if (!panel || !selected) return;
+      const production = selected.production || {};
+      const audioQueued = activeJob?.episodeId === selected.id && activeJob.task === 'audio' ||
+        queuedJobs.some((candidate) => candidate.episodeId === selected.id && candidate.task === 'audio');
+      const audioReady = production.audio?.status === 'complete' || audioQueued;
+      panel.innerHTML = ['questions', 'audio', 'thumbnails', 'video'].map((task) => {
+        const job = production[task] || { status: 'pending', stage: 'Not started' };
+        const isCurrentJob = activeJob?.episodeId === selected.id && activeJob.task === task;
+        const queuedJob = queuedJobs.find((candidate) => candidate.episodeId === selected.id && candidate.task === task);
+        const state = isCurrentJob ? activeJob[task] || job : queuedJob?.[task] || job;
+        return `<div class="production-card">
+          <div class="production-title">${task === 'questions' ? 'Question generation' : task === 'audio' ? 'Audio generation' : task === 'thumbnails' ? 'Thumbnail generation' : 'Video generation'}
+            <span class="job-state ${escapeHtml(state.status || 'pending')}">${escapeHtml(state.status || 'pending')}</span>
+          </div>
+          <div class="production-stage">${escapeHtml(state.stage || productionLabel(state))}</div>
+          <div class="production-detail">${escapeHtml(state.detail || (task === 'video' ? audioReady ? 'Full video + two shorts' : 'Generate audio before video' : task === 'audio' ? 'Episode voiceovers' : task === 'thumbnails' ? 'Landscape and vertical short thumbnails' : 'Episode questions and challenge'))}</div>
+        </div>`;
+      }).join('');
+      const indicator = document.querySelector('#generation-indicator');
+      if (indicator) {
+        const currentTask = activeJob?.task === 'questions'
+          ? 'next episode questions'
+          : activeJob?.task === 'video' ? 'video'
+            : activeJob?.task === 'thumbnails' ? 'thumbnails' : 'audio';
+        const currentStage = activeJob?.[activeJob.task]?.stage || 'Starting';
+        const queuedText = queuedJobs.length
+          ? ` · ${queuedJobs.length} job${queuedJobs.length === 1 ? '' : 's'} queued`
+          : '';
+        indicator.style.display = activeJob || queuedJobs.length ? 'block' : 'none';
+        indicator.textContent = activeJob
+          ? `Episode ${activeJob.episodeNumber}: ${currentTask} · ${currentStage}${queuedText}`
+          : `${queuedJobs.length} job${queuedJobs.length === 1 ? '' : 's'} waiting in queue`;
+      }
+    }
+
+    async function startJob(task, resolution) {
+      if (dirty) {
+        showNotice('Save or discard your unsaved edits before starting generation.', true);
+        return;
+      }
+      if (task === 'questions' && (activeJob || queuedJobs.length)) {
+        showNotice('Wait for queued generation jobs to finish before generating the next episode.', true);
+        return;
+      }
+      if (task === 'audio' || task === 'thumbnails' || task === 'video') {
+        const validation = await runValidation(false);
+        if (!validation.valid) {
+          showNotice('Generation stopped. Fix the validation issues shown below, then try again.', true);
+          return;
+        }
+        const taskLabel = task === 'thumbnails' ? 'thumbnail' : task;
+        showNotice(`Validation passed. Submitting ${taskLabel} generation.`);
+      }
+      updateControlStates(true);
+      try {
+        const url = task === 'questions'
+          ? '/api/episodes/current/jobs'
+          : `/api/episodes/${encodeURIComponent(selectedId)}/jobs`;
+        const response = await fetch(url, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ task, ...(task === 'video' ? { resolution } : {}) }),
+        });
+        const result = await response.json();
+        if (!response.ok) {
+          if (response.status === 422 && result.errors) {
+            validationResults.set(selectedId, { valid: false, errors: result.errors });
+            validatedIds.delete(validationKey(selectedId, draft.episodeNumber));
+            saveValidationState();
+            renderValidationResult();
+          }
+          throw new Error(result.error || `Could not start ${task} generation.`);
+        }
+        if (result.task === 'questions' || result[result.task]?.status === 'running') activeJob = result;
+        else queuedJobs.push(result);
+        showNotice(task === 'questions'
+          ? 'Generating the next episode questions.'
+          : result[result.task]?.status === 'queued'
+            ? `Validation passed. Added ${task} generation to the queue.`
+            : `Validation passed. ${task === 'audio' ? 'Audio' : task === 'thumbnails' ? 'Thumbnail' : 'Video'} generation started.`);
+        renderProduction();
+        updateControlStates();
+      } catch (error) {
+        showNotice(error.message, true);
+        updateControlStates();
+      }
+    }
+
+    async function runValidation(showResultNotice = true) {
+      const selected = episodes.find((item) => item.id === selectedId);
+      if (!selected || !draft) return { valid: false, errors: ['Select an episode to validate.'] };
+      const key = validationKey(selected.id, draft.episodeNumber);
+      validationBusy = true;
+      updateControlStates();
+      let result;
+      try {
+        const response = await fetch(`/api/episodes/${encodeURIComponent(selected.id)}/validate`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ episode: draft }),
+        });
+        result = await response.json();
+        if (!response.ok && response.status !== 422) {
+          throw new Error(result.error || 'Could not validate this episode.');
+        }
+      } catch (error) {
+        result = { valid: false, errors: [error.message] };
+      }
+      validationBusy = false;
+      validationResults.set(selected.id, result);
+      if (result.valid) validatedIds.add(key);
+      else validatedIds.delete(key);
+      saveValidationState();
+      renderSummary();
+      renderEditor();
+      updateControlStates();
+      if (showResultNotice) {
+        showNotice(result.valid
+          ? 'Validation passed. No episode file was changed.'
+          : `Validation found ${result.errors.length} issue${result.errors.length === 1 ? '' : 's'}. Fix the issues shown below.`);
+      }
+      return result;
+    }
+
+    function updateControlStates(forceDisabled = false) {
+      const audioButton = document.querySelector('#generate-audio-button');
+      const thumbnailsButton = document.querySelector('#generate-thumbnails-button');
+      const videoButton = document.querySelector('#generate-video-button');
+      const validateButton = document.querySelector('#validate-button');
+      const saveButton = document.querySelector('#save-button');
+      const nextButton = document.querySelector('#generate-next-button');
+      const selectedTaskActive = (task) => activeJob?.episodeId === selectedId && activeJob.task === task ||
+        queuedJobs.some((job) => job.episodeId === selectedId && job.task === task);
+      const selectedEpisode = episodes.find((item) => item.id === selectedId);
+      const audioQueued = selectedTaskActive('audio');
+      const audioReady = selectedEpisode?.production?.audio?.status === 'complete' || audioQueued;
+      const busy = Boolean(activeJob || queuedJobs.length);
+      episodeSelect.disabled = forceDisabled || validationBusy;
+      filterSelect.disabled = forceDisabled || validationBusy;
+      if (audioButton) audioButton.disabled = forceDisabled || dirty || validationBusy || selectedTaskActive('audio');
+      if (thumbnailsButton) {
+        thumbnailsButton.disabled = forceDisabled || dirty || validationBusy || selectedTaskActive('thumbnails');
+      }
+      if (videoButton) {
+        videoButton.disabled = forceDisabled || dirty || validationBusy || selectedTaskActive('video') || !audioReady;
+        videoButton.title = audioReady ? '' : 'Generate audio before rendering video.';
+      }
+      if (nextButton) nextButton.disabled = forceDisabled || validationBusy || busy;
+      if (validateButton) validateButton.disabled = forceDisabled || validationBusy || Boolean(activeJob?.episodeId === selectedId);
+      if (saveButton) saveButton.disabled = forceDisabled || busy || !dirty;
+      document.querySelectorAll('[data-index], [data-challenge-field]').forEach((input) => {
+        input.disabled = forceDisabled || validationBusy || busy;
+      });
+    }
+
+    async function saveEpisode() {
+      if (draft.questions.some((question) =>
+        !String(question.prompt ?? '').trim() ||
+        !String(answerFor(question)).trim() ||
+        !String(question.ttsPrompt ?? question.prompt ?? '').trim() ||
+        !String(question.ttsAnswer ?? answerFor(question) ?? '').trim() ||
+        (question.mode === 'clue' && !String(question.clue ?? '').trim()) ||
+        (question.options && question.options.some((option) => !String(option ?? '').trim())) ||
+        (question.grid && question.grid.some((option) => !String(option ?? '').trim()))
+      )) {
+        showNotice('Every question, answer, and answer option must have text before saving.', true);
+        return;
+      }
+      if (draft.viewerChallenge &&
+        (!String(draft.viewerChallenge.question ?? '').trim() || !String(draft.viewerChallenge.answer ?? '').trim())) {
+        showNotice('The challenge question and answer must both have text.', true);
+        return;
+      }
+      updateControlStates(true);
+      try {
+        const response = await fetch(`/api/episodes/${encodeURIComponent(selectedId)}`, {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ episode: draft, status: 'updated' }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not save this episode.');
+        draft.reviewStatus = 'updated';
+        const item = episodes.find((episode) => episode.id === selectedId);
+        item.episode = structuredClone(draft);
+        dirty = false;
+        validationResults.delete(selectedId);
+        validatedIds.delete(validationKey(selectedId, draft.episodeNumber));
+        saveValidationState();
+        renderSummary();
+        showNotice('Changes saved. Episode status is Updated.');
+        updateSelect();
+      } catch (error) {
+        showNotice(error.message, true);
+        renderEditor();
+        updateControlStates();
+      }
+    }
+
+    async function refreshStatuses(manualRefresh = false) {
+      const refreshButton = manualRefresh ? document.querySelector('#refresh-status-button') : null;
+      if (refreshButton) {
+        refreshButton.disabled = true;
+        refreshButton.classList.add('refreshing');
+      }
+      try {
+        const [episodesResponse, jobResponse] = await Promise.all([
+          fetch('/api/episodes'),
+          fetch('/api/jobs'),
+        ]);
+        if (!episodesResponse.ok || !jobResponse.ok) throw new Error('Could not refresh production status.');
+        episodes = await episodesResponse.json();
+        const jobState = await jobResponse.json();
+        activeJob = jobState.running;
+        queuedJobs = jobState.queued;
+        renderSummary();
+        renderEpisodeOptions();
+        const selected = episodes.find((item) => item.id === selectedId);
+        if (selected && !dirty && selectedId === 'current' && draft?.episodeNumber !== selected.episodeNumber) {
+          draft = structuredClone(selected.episode);
+          renderEditor();
+        }
+        renderProduction();
+        updateControlStates();
+        if (manualRefresh) {
+          const selected = episodes.find((item) => item.id === selectedId);
+          showNotice(`Status refreshed${selected ? ` for Episode ${selected.episodeNumber}` : ''}.`);
+        }
+      } catch (error) {
+        showNotice(error.message, true);
+      } finally {
+        if (refreshButton) {
+          refreshButton.disabled = false;
+          refreshButton.classList.remove('refreshing');
+        }
+      }
+    }
+
+    function showNotice(message, isError = false) {
+      notice.textContent = message;
+      notice.classList.toggle('error', isError);
+    }
+
+    async function loadEpisodes() {
+      const [episodesResponse, jobsResponse] = await Promise.all([
+        fetch('/api/episodes'),
+        fetch('/api/jobs'),
+      ]);
+      const result = await episodesResponse.json();
+      if (!episodesResponse.ok) throw new Error(result.error || 'Could not load episodes.');
+      if (!jobsResponse.ok) throw new Error('Could not load generation queue status.');
+      const jobs = await jobsResponse.json();
+      activeJob = jobs.running;
+      queuedJobs = jobs.queued;
+      episodes = result;
+      renderSummary();
+      selectedId = episodes[0]?.id ?? '';
+      updateSelect();
+      updateControlStates();
+    }
+
+    episodeSelect.addEventListener('change', () => {
+      if (dirty && !window.confirm('Discard your unsaved changes?')) {
+        episodeSelect.value = selectedId;
+        return;
+      }
+      selectedId = episodeSelect.value;
+      draft = structuredClone(episodes.find((item) => item.id === selectedId)?.episode ?? null);
+      dirty = false;
+      renderEpisodeLibrary();
+      renderEditor();
+      activateTab('editor');
+      updateControlStates();
+    });
+    filterSelect.addEventListener('change', () => {
+      if (dirty && !window.confirm('Discard your unsaved changes?')) {
+        filterSelect.value = activeFilter;
+        return;
+      }
+      activeFilter = filterSelect.value;
+      draft = null;
+      updateSelect();
+    });
+    document.querySelector('#generate-next-button').addEventListener('click', () => startJob('questions'));
+    document.querySelectorAll('[data-tab]').forEach((tab) => {
+      tab.addEventListener('click', () => activateTab(tab.dataset.tab));
+    });
+    loadEpisodes().catch((error) => {
+      workspace.innerHTML = `<div class="empty">${escapeHtml(error.message)}</div>`;
+      showNotice(error.message, true);
+    });
+    window.setInterval(refreshStatuses, 2000);
+  </script>
+</body>
+</html>

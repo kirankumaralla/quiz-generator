@@ -1,0 +1,438 @@
+{
+  "channelName": "Quiz Kitz",
+  "channelLogo": "images/brand/quiz-kitz-logo-transparent.png",
+  "episodeNumber": 1,
+  "musicTrack": "audio/bg-music/bg-music4.mp3",
+  "topicImage": "images/episodes/episode-0001-topic.png",
+  "episodeTitle": "Math Magic: Adding & Subtracting Fun!",
+  "subtitle": "Explore the World of Numbers",
+  "topic": "Addition and Subtraction",
+  "introSec": 13.799999999999999,
+  "outroSec": 9,
+  "answerDelaySec": 0.5,
+  "brainBreak": {
+    "title": "Math Fun Facts",
+    "durationSec": 27.3,
+    "facts": [
+      "Zero is the only number that can't be represented by Roman numerals.",
+      "The number 5 is pronounced 'high five' in some cultures.",
+      "Did you know the number 4 is considered unlucky in some places?",
+      "The number 7 is often seen as a lucky number."
+    ],
+    "challengeQuestion": "Which number is considered unlucky in some cultures?",
+    "challengeAnswer": "The number 4.",
+    "ttsText": "Welcome to our Math Fun Facts! Did you know that zero is the only number that can't be represented by Roman numerals? That's pretty unique! In some cultures, the number 5 is pronounced as 'high five'—how cool is that? But not all numbers are seen the same everywhere. For instance, the number 4 is considered unlucky in some places. On the flip side, the number 7 is often seen as lucky. Now, can you remember which number is considered unlucky in some cultures? That's right, it's the number 4! Keep these fun facts in mind as you continue your math adventures!",
+    "ttsIntroDurationSec": 2.5,
+    "ttsSegmentDurationsSec": [
+      4.625,
+      3.825,
+      4.325,
+      3.425
+    ],
+    "ttsChallengeDurationSec": 6.525,
+    "ttsResumeDurationSec": 2.075
+  },
+  "viewerChallenge": {
+    "question": "If you add a number to itself and then subtract 5, you get 15. What is the original number? Remember to pause and comment your answer!",
+    "answer": "The original number is 10."
+  },
+  "subscribePrompt": "Did you enjoy the math magic? Be sure to like, subscribe, and hit the bell so you won't miss the next episode's challenge answer and more fun questions!",
+  "questions": [
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "Solve: 12  + 3",
+      "clue": " 12  + 3",
+      "answer": "15",
+      "ttsAnswer": "15",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "What is 3 + 2?",
+      "options": [
+        "4",
+        "5",
+        "6",
+        "7"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is 5.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Find the odd one out",
+      "grid": [
+        "🍎",
+        "🍌",
+        "🍎",
+        "🍎",
+        "🍎",
+        "🍎",
+        "🍎",
+        "🍎",
+        "🍎",
+        "🍎",
+        "🍎",
+        "🍎"
+      ],
+      "columns": 4,
+      "oddIndex": 1,
+      "ttsAnswer": "The odd one out is the banana.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "Solve: FIVE +FOUR",
+      "clue": "5 + 4",
+      "answer": "NINE",
+      "ttsAnswer": "The answer is NINE.",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "What is 8 + 3?",
+      "options": [
+        "4",
+        "11",
+        "6",
+        "7"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "11",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "What is 15 + 7?",
+      "options": [
+        "6",
+        "7",
+        "22",
+        "9"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "22",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Find the odd one out",
+      "grid": [
+        "🐶",
+        "🐱",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶",
+        "🐶"
+      ],
+      "columns": 4,
+      "oddIndex": 1,
+      "ttsAnswer": "The odd one out is the cat.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "Solve: EIGHT + TWO",
+      "clue": " EIGHT + TWO",
+      "answer": "TEN",
+      "ttsAnswer": "The answer is TEN.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "What is 20 + 11?",
+      "options": [
+        "41",
+        "31",
+        "21",
+        "11"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "31",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Find the odd one out",
+      "grid": [
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "🌟",
+        "✨",
+        "🌟",
+        "🌟",
+        "🌟"
+      ],
+      "columns": 4,
+      "oddIndex": 12,
+      "ttsAnswer": "The odd one out is the sparkle.",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Find the odd one out",
+      "grid": [
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🥝",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓",
+        "🍓"
+      ],
+      "columns": 5,
+      "oddIndex": 19,
+      "ttsAnswer": "The odd one out is the kiwi.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "Solve: SEVEN + EIGHT",
+      "clue": "SEVEN + EIGHT",
+      "answer": "FIFTEEN",
+      "ttsAnswer": "The answer is FIFTEEN.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "What is 14 + 6?",
+      "options": [
+        "14",
+        "19",
+        "20",
+        "17"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "20",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Find the odd one out",
+      "grid": [
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎈",
+        "🎉"
+      ],
+      "columns": 5,
+      "oddIndex": 24,
+      "ttsAnswer": "The odd one out is the party popper.",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "Solve: FOURTEEN + SEVEN ",
+      "clue": "FOURTEEN + SEVEN ",
+      "answer": "TWENTYONE",
+      "ttsAnswer": "TWENTYONE",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Solve: TWENTY + EIGHT",
+      "clue": "TWENTY + EIGHT",
+      "answer": "TWENTYEIGHT",
+      "ttsAnswer": "The answer is TWENTYEIGHT.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "What is 45 + 29?",
+      "options": [
+        "75",
+        "64",
+        "74",
+        "63"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "74",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Find the odd one out",
+      "grid": [
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐢",
+        "🐍"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "ttsAnswer": "The odd one out is the snake.",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Solve: TWENTY + FOUR",
+      "clue": " TWENTY + FOUR",
+      "answer": "TWENTYFOUR",
+      "ttsAnswer": "TWENTYFOUR",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "What is 60 + 44?",
+      "options": [
+        "100",
+        "14",
+        "104",
+        "85"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "104",
+      "timerSec": 5,
+      "revealSec": 2.8
+    }
+  ],
+  "reviewStatus": "updated",
+  "production": {
+    "audio": {
+      "status": "complete",
+      "stage": "Audio generated",
+      "detail": "All episode voiceovers are ready.",
+      "updatedAt": "2026-11-26T22:55:49.514Z"
+    },
+    "video": {
+      "status": "complete",
+      "stage": "Video generated",
+      "detail": "Thumbnail, both shorts, and the full video are ready.",
+      "updatedAt": "2026-11-26T23:52:31.590Z"
+    },
+    "thumbnails": {
+      "status": "complete",
+      "stage": "Thumbnails generated",
+      "detail": "Landscape thumbnail and both vertical short thumbnails are ready.",
+      "updatedAt": "2026-11-26T21:24:45.322Z"
+    }
+  },
+  "viewerChallengeDurationSec": 13.2,
+  "subscribePromptDurationSec": 11.549999999999999,
+  "ttsAudioExtension": "wav",
+  "ttsVoice": "bf_alice",
+  "channelLogoThemed": "images/brand/quiz-kitz-logo-transparent-theme-0001.png",
+  "thumbnailSelections": {
+    "landscapeQuestionIndex": 4,
+    "shortPart1QuestionIndex": 5,
+    "shortPart2QuestionIndex": 16
+  }
+}

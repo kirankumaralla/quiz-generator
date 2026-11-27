@@ -1,0 +1,402 @@
+{
+  "channelName": "Quiz Kitz",
+  "channelLogo": "images/brand/quiz-kitz-logo-transparent.png",
+  "episodeNumber": 5,
+  "musicTrack": "audio/bg-music/bg-music2.mp3",
+  "topicImage": "images/episodes/episode-0005-topic.png",
+  "episodeTitle": "Flag-tastic Fun!",
+  "subtitle": "Discover the World of Flags",
+  "topic": "National Flags",
+  "introSec": 3.5,
+  "outroSec": 9,
+  "answerDelaySec": 0.5,
+  "brainBreak": {
+    "title": "Flag Fun Facts",
+    "durationSec": 60,
+    "facts": [
+      "The Swiss flag is square.",
+      "Nepal has a non-rectangular flag.",
+      "Denmark's flag is the oldest.",
+      "Libya once had a plain green flag."
+    ],
+    "challengeQuestion": "Which country's flag is square?",
+    "challengeAnswer": "Switzerland",
+    "ttsText": "Let's take a fun break and learn some cool flag facts! Did you know that the Swiss flag is square? That's pretty unique! And Nepal's flag isn't a rectangle like most others; it's shaped like two triangles. Denmark's flag holds the record for being the oldest national flag still in use today. And here's a fun one: Libya once had a flag that was just plain green! Now, here's a question for you: Which country's flag is square? Think about it, and we'll reveal the answer soon!"
+  },
+  "viewerChallenge": {
+    "question": "I am thinking of a number. Multiply me by 3, add 6, divide by 3, and subtract 2, and you get 4. What number am I thinking of? Pause and comment your answer!",
+    "answer": "4"
+  },
+  "previousViewerChallenge": {
+    "question": "I am a state that starts with 'M'. If you add the number of letters in my name to the number of vowels, you get 10. Which state am I? Pause and comment your answer!",
+    "answer": "Missouri"
+  },
+  "subscribePrompt": "If you enjoyed our flag-tastic quiz, don't forget to like, subscribe, and hit the bell! Come back next time for more fun and to see the answer to today's challenge!",
+  "questions": [
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "Which flag has a maple leaf?",
+      "options": [
+        "Canada",
+        "Japan",
+        "Brazil",
+        "India"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Canada",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Find the odd flag out",
+      "grid": [
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇫🇷",
+        "🇮🇹"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The odd one out is the Italian flag",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "Flag with _N_T_D_",
+      "clue": "_N_T_D_",
+      "answer": "INDIA",
+      "ttsAnswer": "The answer is India",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "Which flag has stars and stripes?",
+      "options": [
+        "USA",
+        "China",
+        "Mexico",
+        "Germany"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "USA",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Spot the different flag",
+      "grid": [
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇯🇵",
+        "🇨🇳"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The odd one out is the Chinese flag",
+      "timerSec": 4,
+      "revealSec": 2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Which flag is different?",
+      "grid": [
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇧🇷",
+        "🇦🇷"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The odd one out is the Argentine flag",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "Flag with _R_G_NT_N_",
+      "clue": "_R_G_NT_N_",
+      "answer": "ARGENTINA",
+      "ttsAnswer": "The answer is Argentina",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "Which flag has a dragon?",
+      "options": [
+        "Bhutan",
+        "Nepal",
+        "Sri Lanka",
+        "Thailand"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Bhutan",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Find the different flag",
+      "grid": [
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇮🇳",
+        "🇵🇰"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "ttsAnswer": "The odd one out is the Pakistani flag",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "Flag with _G_PT",
+      "clue": "_G_PT",
+      "answer": "EGYPT",
+      "ttsAnswer": "The answer is Egypt",
+      "timerSec": 4.5,
+      "revealSec": 2.2
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "Flag with _USTR_L_",
+      "clue": "_USTR_L_",
+      "answer": "AUSTRALIA",
+      "ttsAnswer": "The answer is Australia",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "Which flag has a cedar tree?",
+      "options": [
+        "Lebanon",
+        "Jordan",
+        "Syria",
+        "Iraq"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Lebanon",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Spot the odd flag",
+      "grid": [
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇬🇧",
+        "🇺🇸"
+      ],
+      "columns": 5,
+      "oddIndex": 19,
+      "ttsAnswer": "The odd one out is the American flag",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "Flag with _T_L_",
+      "clue": "_T_L_",
+      "answer": "ITALY",
+      "ttsAnswer": "The answer is Italy",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "Which flag has a sun with rays?",
+      "options": [
+        "Argentina",
+        "Uruguay",
+        "Paraguay",
+        "Chile"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "Uruguay",
+      "timerSec": 5,
+      "revealSec": 2.5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Which flag has a double-headed eagle?",
+      "options": [
+        "Albania",
+        "Serbia",
+        "Montenegro",
+        "Russia"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Albania",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Find the unique flag",
+      "grid": [
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇨🇦",
+        "🇯🇲"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "ttsAnswer": "The odd one out is the Jamaican flag",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Flag with _TH_P_",
+      "clue": "_TH_P_",
+      "answer": "ETHIOPIA",
+      "ttsAnswer": "The answer is Ethiopia",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Which flag has a trident?",
+      "options": [
+        "Barbados",
+        "Bahamas",
+        "Belize",
+        "Bermuda"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "Barbados",
+      "timerSec": 5,
+      "revealSec": 2.8
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Spot the unique flag",
+      "grid": [
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇮🇹",
+        "🇲🇽"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "ttsAnswer": "The odd one out is the Mexican flag",
+      "timerSec": 5,
+      "revealSec": 2.8
+    }
+  ]
+}

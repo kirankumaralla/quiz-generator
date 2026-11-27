@@ -1,0 +1,49 @@
+{
+  "name": "quiz-kitz-factory",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "studio": "remotion studio",
+    "review": "node scripts/episode-review-server.mjs",
+    "new": "node --env-file=.env scripts/new-episode.mjs",
+    "new:draft": "node --env-file=.env scripts/new-episode.mjs --draft",
+    "images": "node --env-file=.env scripts/generate-topic-image.mjs && node --env-file=.env scripts/generate-channel-logo.mjs --optional && node scripts/generate-themed-channel-logo.mjs",
+    "logo": "node --env-file=.env scripts/generate-channel-logo.mjs && node scripts/generate-themed-channel-logo.mjs",
+    "tts": "node --env-file=.env scripts/generate-tts.mjs",
+    "voice:samples": "node --env-file=.env scripts/generate-voice-samples.mjs",
+    "validate": "node -e \"import('./scripts/episode-validation.mjs').then(m => m.validateEpisodeFile())\"",
+    "render:long": "node scripts/render-episode.mjs long",
+    "render:short": "node scripts/render-episode.mjs short",
+    "render:sample": "node scripts/render-episode.mjs sample",
+    "render:sample:4k": "node scripts/render-episode.mjs sample-4k 4k",
+    "render:promo": "node scripts/render-episode.mjs promo",
+    "postrender": "node --env-file=.env scripts/post-render.mjs",
+    "upload": "node --env-file=.env scripts/upload-youtube.mjs",
+    "produce": "npm run validate && npm run images && npm run tts && npm run render:long && npm run render:short && npm run postrender",
+    "episode": "npm run new && npm run produce",
+    "ship": "npm run episode && npm run upload"
+  },
+  "dependencies": {
+    "@remotion/cli": "^4.0.0",
+    "@remotion/media": "4.0.545",
+    "@remotion/media-utils": "^4.0.0",
+    "@remotion/tailwind": "^4.0.0",
+    "googleapis": "^190.0.0",
+    "kokoro-js": "^1.2.1",
+    "openai": "^4.70.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.0"
+  },
+  "devDependencies": {
+    "@types/react": "^18.3.12",
+    "autoprefixer": "^10.4.20",
+    "postcss": "^8.4.49",
+    "sharp": "^0.35.5",
+    "tailwindcss": "^3.4.15",
+    "typescript": "^5.6.3"
+  },
+   "overrides": {
+    "sharp": "^0.35.5"
+  }
+}

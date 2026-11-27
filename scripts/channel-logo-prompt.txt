@@ -1,0 +1,5 @@
+Create an original, polished, child-friendly channel logo for "{{CHANNEL_NAME}}", an educational quiz and trivia channel.
+
+Design a friendly, memorable talking-kitty mascot paired with the exact, clearly spelled words "{{CHANNEL_NAME}}". Add a subtle quiz-card or checkmark detail to communicate fun learning. Use bold rounded lettering, a clean vector-inspired style, and a simple high-contrast palette of deep blue, bright yellow, and white. Give the cat a cheerful, open speaking mouth and keep the mascot and wordmark centered, balanced, and readable when displayed small in a video corner.
+
+Deliver one square PNG with a genuinely transparent background. Do not draw a checkerboard, mockup, border, scene, drop shadow outside the logo, watermark, or any extra text. Do not imitate any existing character or brand.

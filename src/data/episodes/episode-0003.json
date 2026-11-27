@@ -1,0 +1,452 @@
+{
+  "channelName": "Quiz Kitz",
+  "channelLogo": "images/brand/quiz-kitz-logo-transparent.png",
+  "episodeNumber": 3,
+  "musicTrack": "audio/bg-music/bg-music3.mp3",
+  "topicImage": "images/episodes/episode-0003-topic.png",
+  "episodeTitle": "Rivers of the World Adventure",
+  "subtitle": "Explore the Wonders of Waterways",
+  "topic": "World Rivers",
+  "introSec": 12.924999999999999,
+  "outroSec": 9,
+  "answerDelaySec": 0.5,
+  "brainBreak": {
+    "title": "River Fun Facts",
+    "durationSec": 20.099999999999998,
+    "facts": [
+      "The Amazon River has no bridges.",
+      "The Nile flows north.",
+      "The Yangtze is the longest river in Asia.",
+      "The Ganges is sacred in India."
+    ],
+    "challengeQuestion": "Which river flows north?",
+    "challengeAnswer": "The Nile flows north.",
+    "ttsText": "Did you know that the Amazon River, despite its massive size, has no bridges crossing it? That's pretty unusual for such a long river! The Nile is another fascinating river because it flows north, which is different from most rivers. In Asia, the Yangtze holds the title of the longest river. And in India, the Ganges River is considered sacred by many people. Now, here's a question for you: Which river flows north? If you guessed the Nile, you're right! Keep these fun facts in mind, and you'll be a river expert in no time!",
+    "ttsIntroDurationSec": 2.5,
+    "ttsSegmentDurationsSec": [
+      2.7,
+      2,
+      3.125,
+      2.7
+    ],
+    "ttsChallengeDurationSec": 5,
+    "ttsResumeDurationSec": 2.075
+  },
+  "viewerChallenge": {
+    "question": "I am thinking of a river. It has six letters, and if you remove the first letter, it becomes a word that means 'to flow'. What river am I thinking of? Comment your answer below!",
+    "answer": "Amazon"
+  },
+  "previousViewerChallenge": {
+    "question": "I am a three-digit number. My tens digit is five more than my ones digit. My hundreds digit is eight less than my tens digit. What number am I? Pause and comment your answer!",
+    "answer": "194"
+  },
+  "subscribePrompt": "If you enjoyed our river adventure, make sure to like, subscribe, and hit the bell! Come back for the next episode's challenge answer and more fun quizzes!",
+  "questions": [
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Find the odd river.",
+      "grid": [
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🌊",
+        "🏞️"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "timerSec": 4,
+      "revealSec": 2,
+      "ttsAnswer": "The odd one out is the river emoji."
+    },
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "River in Egypt.",
+      "clue": "N_L_",
+      "answer": "NILE",
+      "timerSec": 4,
+      "revealSec": 2,
+      "ttsAnswer": "The answer is Nile.",
+      "ttsPrompt": "River in Egypt."
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "prompt": "Longest river in the world?",
+      "options": [
+        "Amazon",
+        "Nile",
+        "Yangtze",
+        "Mississippi"
+      ],
+      "correctIndex": 1,
+      "timerSec": 4,
+      "revealSec": 2,
+      "ttsAnswer": "The longest river is the Nile."
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "EASY",
+      "prompt": "Spot the different river.",
+      "grid": [
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🌊"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "timerSec": 4,
+      "revealSec": 2,
+      "ttsAnswer": "The odd one out is the water wave emoji."
+    },
+    {
+      "mode": "clue",
+      "tier": "EASY",
+      "prompt": "River in East Asia.",
+      "clue": "Y_NGTZ_",
+      "answer": "YANGTZE",
+      "timerSec": 4,
+      "revealSec": 2,
+      "ttsAnswer": "The answer is Yangtze.",
+      "ttsPrompt": "Guess A River in East Asia."
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "River in India.",
+      "clue": "G_NG_S",
+      "answer": "GANGES",
+      "timerSec": 4.5,
+      "revealSec": 2.2,
+      "ttsAnswer": "The answer is Ganges.",
+      "ttsPrompt": "Guess A River in India."
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "River through Paris?",
+      "options": [
+        "Thames",
+        "Seine",
+        "Danube",
+        "Rhone"
+      ],
+      "correctIndex": 1,
+      "timerSec": 4.5,
+      "revealSec": 2.2,
+      "ttsAnswer": "The river through Paris is the Seine."
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "MEDIUM",
+      "prompt": "Find the odd river.",
+      "grid": [
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🌊",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️"
+      ],
+      "columns": 4,
+      "oddIndex": 11,
+      "timerSec": 4.5,
+      "revealSec": 2.2,
+      "ttsAnswer": "The odd one out is the water wave emoji."
+    },
+    {
+      "mode": "clue",
+      "tier": "MEDIUM",
+      "prompt": "River in Australia.",
+      "clue": "M_RR_Y",
+      "answer": "MURRAY",
+      "timerSec": 4.5,
+      "revealSec": 2.2,
+      "ttsAnswer": "The answer is Murray.",
+      "ttsPrompt": "Guess A River in Australia."
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "prompt": "River in South America?",
+      "options": [
+        "Amazon",
+        "Nile",
+        "Yangtze",
+        "Ganges"
+      ],
+      "correctIndex": 0,
+      "timerSec": 4.5,
+      "revealSec": 2.2,
+      "ttsAnswer": "The river in South America is the Amazon.",
+      "ttsPrompt": "Guess A River in South America?"
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "River flowing through Rome?",
+      "options": [
+        "Tiber",
+        "Seine",
+        "Danube",
+        "Thames"
+      ],
+      "correctIndex": 0,
+      "timerSec": 5,
+      "revealSec": 2.5,
+      "ttsAnswer": "The river flowing through Rome is the Tiber."
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Spot the different river.",
+      "grid": [
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🌊"
+      ],
+      "columns": 5,
+      "oddIndex": 19,
+      "timerSec": 5,
+      "revealSec": 2.5,
+      "ttsAnswer": "The odd one out is the water wave emoji."
+    },
+    {
+      "mode": "clue",
+      "tier": "HARD",
+      "prompt": "River in Africa.",
+      "clue": "Z_MB_Z_",
+      "answer": "ZAMBEZI",
+      "timerSec": 5,
+      "revealSec": 2.5,
+      "ttsAnswer": "The answer is Zambezi.",
+      "ttsPrompt": "Guess A River in Africa."
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "prompt": "River in Russia?",
+      "options": [
+        "Volga",
+        "Nile",
+        "Amazon",
+        "Yangtze"
+      ],
+      "correctIndex": 0,
+      "timerSec": 5,
+      "revealSec": 2.5,
+      "ttsAnswer": "The river in Russia is the Volga."
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "HARD",
+      "prompt": "Find the odd river.",
+      "grid": [
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🌊"
+      ],
+      "columns": 5,
+      "oddIndex": 19,
+      "timerSec": 5,
+      "revealSec": 2.5,
+      "ttsAnswer": "The odd one out is the water wave emoji."
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Spot the different river.",
+      "grid": [
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🌊"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "timerSec": 5,
+      "revealSec": 2.8,
+      "ttsAnswer": "The odd one out is the water wave emoji."
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "River in Europe.",
+      "clue": "D_N_B_",
+      "answer": "DANUBE",
+      "timerSec": 5,
+      "revealSec": 2.8,
+      "ttsAnswer": "The answer is Danube.",
+      "ttsPrompt": "River in Europe."
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "prompt": "River in China?",
+      "options": [
+        "Yangtze",
+        "Amazon",
+        "Nile",
+        "Ganges"
+      ],
+      "correctIndex": 0,
+      "timerSec": 5,
+      "revealSec": 2.8,
+      "ttsAnswer": "The river in China is the Yangtze."
+    },
+    {
+      "mode": "odd-one-out",
+      "tier": "IMPOSSIBLE",
+      "prompt": "Find the odd river.",
+      "grid": [
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🏞️",
+        "🌊"
+      ],
+      "columns": 6,
+      "oddIndex": 23,
+      "timerSec": 5,
+      "revealSec": 2.8,
+      "ttsAnswer": "The odd one out is the water wave emoji."
+    },
+    {
+      "mode": "clue",
+      "tier": "IMPOSSIBLE",
+      "prompt": "River in Africa.",
+      "clue": "C_NG_",
+      "answer": "CONGO",
+      "timerSec": 5,
+      "revealSec": 2.8,
+      "ttsAnswer": "The answer is Congo.",
+      "ttsPrompt": "Guess A River in Africa."
+    }
+  ],
+  "reviewStatus": "updated",
+  "production": {
+    "thumbnails": {
+      "status": "complete",
+      "stage": "Thumbnails generated",
+      "detail": "Landscape thumbnail and both vertical short thumbnails are ready.",
+      "updatedAt": "2026-11-27T03:41:36.899Z"
+    },
+    "audio": {
+      "status": "complete",
+      "stage": "Audio generated",
+      "detail": "All episode voiceovers are ready.",
+      "updatedAt": "2026-11-27T03:47:52.154Z"
+    },
+    "video": {
+      "status": "running",
+      "stage": "Rendering full video",
+      "detail": "Both shorts are complete.",
+      "updatedAt": "2026-11-27T04:26:56.713Z"
+    }
+  },
+  "channelLogoThemed": "images/brand/quiz-kitz-logo-transparent-theme-0003.png",
+  "viewerChallengeDurationSec": 17.825000000000003,
+  "subscribePromptDurationSec": 11.5,
+  "ttsAudioExtension": "wav",
+  "ttsVoice": "bf_alice"
+}
