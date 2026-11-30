@@ -67,8 +67,7 @@ export const BrainBreak: React.FC<{
     1,
     Math.round((data.ttsChallengeAnswerDurationSec ?? 2) * fps),
   );
-  const challengeSectionFrames = challengeFrames + challengeAnswerDurationFrames;
-  const resumeStartFrame = challengeStartFrame + challengeSectionFrames;
+  const resumeStartFrame = answerRevealFrame + challengeAnswerDurationFrames;
   const factIndex = Math.max(0, factStarts.findIndex(
     (start, index) => frame >= start && frame < start + factFrames[index],
   ));

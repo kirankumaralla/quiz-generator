@@ -7,7 +7,7 @@
   "episodeTitle": "Rivers of the World Adventure",
   "subtitle": "Explore the Wonders of Waterways",
   "topic": "World Rivers",
-  "introSec": 12.924999999999999,
+  "introSec": 8,
   "outroSec": 9,
   "answerDelaySec": 0.5,
   "brainBreak": {
@@ -424,7 +424,7 @@
       "ttsPrompt": "Guess A River in Africa."
     }
   ],
-  "reviewStatus": "updated",
+  "reviewStatus": "published",
   "production": {
     "thumbnails": {
       "status": "complete",

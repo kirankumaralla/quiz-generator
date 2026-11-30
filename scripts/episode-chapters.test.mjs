@@ -42,3 +42,18 @@ test('episodes without a viewer challenge omit both challenge segments', () => {
     '00:33 Like & Subscribe',
   ].join('\n'));
 });
+
+test('chapter timing includes the brain break pause and spoken answer', () => {
+  const timed = {
+    ...episode,
+    brainBreak: {
+      ...episode.brainBreak,
+      ttsIntroDurationSec: 1,
+      ttsSegmentDurationsSec: [2],
+      ttsChallengeDurationSec: 3,
+      ttsChallengeAnswerDurationSec: 4,
+      ttsResumeDurationSec: 1,
+    },
+  };
+  assert.match(buildChapters(timed), /00:37 HARD LEVEL \(Question 2\)/);
+});

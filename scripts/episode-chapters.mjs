@@ -14,6 +14,8 @@ function brainBreakFrames(brainBreak) {
     brainBreak.ttsIntroDurationSec,
     ...(brainBreak.ttsSegmentDurationsSec ?? []),
     brainBreak.ttsChallengeDurationSec,
+    2,
+    brainBreak.ttsChallengeAnswerDurationSec ?? 2,
     brainBreak.ttsResumeDurationSec,
   ];
   if (brainBreak.ttsSegmentDurationsSec?.length === brainBreak.facts.length &&

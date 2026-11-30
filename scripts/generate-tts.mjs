@@ -197,10 +197,7 @@ async function generateEpisodeAudio(engine, episode) {
   const welcomeText = episode.introNarration ?? `Welcome to ${episode.channelName}! Today's challenge is ${episode.topic ?? 'amazing knowledge'}. Get ready to play, learn, and have fun!`;
   const welcomePath = path.join(episodeDir, `welcome-intro.${AUDIO_EXTENSION}`);
   await synthesizeToFile(engine, welcomeText, welcomePath, cache, 'welcome-intro');
-  episode.introSec = Math.max(
-    episode.introSec ?? 0,
-    (await getAudioDurationSeconds(welcomePath)) + 0.35,
-  );
+  episode.introSec = (await getAudioDurationSeconds(welcomePath)) + 2;
 
   if (episode.brainBreak?.facts?.length) {
     const introPath = path.join(episodeDir, `brain-break-intro.${AUDIO_EXTENSION}`);

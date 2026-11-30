@@ -45,12 +45,13 @@
     {
       "mode": "clue",
       "tier": "EASY",
-      "prompt": "State with the Liberty Bell: P_NNS_LV_NI_",
-      "clue": "P_NNS_LV_NI_",
+      "prompt": "State with the Liberty Bell..",
+      "clue": "P_NNSYLV_N__",
       "answer": "PENNSYLVANIA",
       "ttsAnswer": "The answer is Pennsylvania.",
       "timerSec": 4,
-      "revealSec": 2
+      "revealSec": 2,
+      "ttsPrompt": "State with the Liberty Bell"
     },
     {
       "mode": "multiple-choice",
@@ -353,6 +354,7 @@
         "🌄",
         "🌄",
         "🌄",
+        "🏝️",
         "🌄",
         "🌄",
         "🌄",
@@ -367,11 +369,10 @@
         "🌄",
         "🌄",
         "🌄",
-        "🌄",
-        "🏝️"
+        "🌄"
       ],
       "columns": 6,
-      "oddIndex": 23,
+      "oddIndex": 8,
       "ttsAnswer": "The island is the odd one out.",
       "timerSec": 5,
       "revealSec": 2.8
@@ -410,10 +411,10 @@
   "reviewStatus": "updated",
   "production": {
     "audio": {
-      "status": "pending",
-      "stage": "Audio needs regeneration",
-      "detail": "Generate audio to include the viewer challenge and answer.",
-      "updatedAt": "2026-11-29T05:34:28.176Z"
+      "status": "running",
+      "stage": "Generating audio",
+      "detail": "Starting voiceover generation.",
+      "updatedAt": "2026-11-30T18:12:53.526Z"
     },
     "thumbnails": {
       "status": "complete",
