@@ -88,6 +88,7 @@
     .production-title { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 13px; font-weight: 750; }
     .production-stage { margin-top: 7px; color: #087e8b; font-size: 13px; font-weight: 700; }
     .production-detail { margin-top: 4px; color: #74818b; font-size: 12px; overflow-wrap: anywhere; }
+    .render-progress { display: block; width: 100%; margin-top: 8px; accent-color: #087e8b; }
     .job-state { padding: 4px 8px; border-radius: 99px; font-size: 10px; font-weight: 750; text-transform: uppercase; }
     .job-state.pending { color: #65747d; background: #eef2f4; }
     .job-state.running { color: #155e75; background: #e0f2fe; }
@@ -140,6 +141,14 @@
     .review-tab { color: #64737d; background: #eaf0f2; }
     .review-tab.active { color: #fff; background: #087e8b; }
     .tab-panel.hidden { display: none; }
+    .review-subtabs { display: flex; gap: 8px; margin: 0 2px 14px; }
+    .review-subtab { color: #64737d; background: #eaf0f2; }
+    .review-subtab.active { color: #fff; background: #087e8b; }
+    .review-panel.hidden { display: none; }
+    .publish { color: #fff; background: #9a6720; }
+    .publish:hover { background: #805516; }
+    .publish:disabled { color: #52705f; background: #dcecdf; }
+    .badge.published, .pill.published { color: #52705f; background: #dcecdf; }
     .episode-card { overflow: hidden; background: #fff; border: 1px solid #e3e9ed; border-radius: 14px; box-shadow: 0 2px 8px #162b3a08; }
     .episode-card.selected { border-color: #087e8b; box-shadow: 0 0 0 3px #087e8b18; }
     .episode-thumbnail { display: block; width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: #edf2f4; }
@@ -190,6 +199,30 @@
     <button class="generate-next" id="generate-next-button">Generate next episode</button>
   </header>
   <main>
+    <section class="toolbar" aria-label="New episode format">
+      <label>New episode format
+        <select id="new-format">
+          <option value="standard">Standard quiz (20 questions)</option>
+          <option value="picture-guess">Picture guess (30 questions)</option>
+        </select>
+      </label>
+      <div id="picture-guess-options" hidden>
+        <label>Guessing topic
+          <select id="guess-topic">
+            <option>Animated Movies</option><option>Classic Movies</option><option>World Cuisines</option>
+            <option>Ocean Animals</option><option>Wild Cats</option><option>Cartoons</option>
+            <option>Disney Characters</option>
+          </select>
+        </label>
+        <label>Clue visuals
+          <select id="guess-visuals">
+            <option value="emoji">Large emojis</option>
+            <option value="image" selected>Original images</option>
+            <option value="mixed">Mix of emojis and original images</option>
+          </select>
+        </label>
+      </div>
+    </section>
     <section class="toolbar" aria-label="Episode selection">
       <div>
         <label for="episode-select">Episode</label>
@@ -202,6 +235,9 @@
           <option value="new">New · not validated</option>
           <option value="validated">Validated</option>
           <option value="generated">Generated</option>
+          <option value="updated">Updated</option>
+          <option value="published">Published</option>
+          <option value="unpublished" selected>Unpublished</option>
         </select>
       </div>
     </section>
@@ -211,6 +247,7 @@
       <span class="pill generated" id="generated-count"></span>
       <span class="pill updated" id="updated-count"></span>
       <span class="pill validated" id="validated-count"></span>
+      <span class="pill published" id="published-count"></span>
     </div>
     <nav class="review-tabs" aria-label="Episode review tabs">
       <button type="button" class="review-tab" id="library-tab" data-tab="library">Episode library</button>
@@ -234,7 +271,7 @@
     let draft = null;
     let dirty = false;
     let activeTab = 'editor';
-    let activeFilter = 'all';
+    let activeFilter = filterSelect.value;
     let activeJob = null;
     let queuedJobs = [];
     let selectedVideoResolution = '1080p';
@@ -252,7 +289,7 @@
       showNotice(`Could not load browser-only validation status: ${error.message}`, true);
     }
 
-    const statusLabels = { generated: 'Not validated', updated: 'Updated', validated: 'Validated' };
+    const statusLabels = { generated: 'Not validated', updated: 'Updated', validated: 'Validated', published: 'Published' };
     const countryFlagCodes = {
       albania: 'al', argentina: 'ar', australia: 'au', bahamas: 'bs', barbados: 'bb',
       belize: 'bz', bermuda: 'bm', bhutan: 'bt', brazil: 'br', canada: 'ca', chile: 'cl',
@@ -264,7 +301,11 @@
     const escapeHtml = (value) => String(value ?? '').replace(/[&<>"']/g, (char) => ({
       '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
     })[char]);
-    const effectiveStatus = (episode) => episode?.reviewStatus === 'updated' ? 'updated' : 'generated';
+    const effectiveStatus = (episode) => {
+      if (episode?.reviewStatus === 'published') return 'published';
+      if (episode?.reviewStatus === 'updated') return 'updated';
+      return 'generated';
+    };
     function activateTab(tabName) {
       activeTab = tabName;
       document.querySelectorAll('[data-tab]').forEach((tab) => {
@@ -272,6 +313,14 @@
       });
       document.querySelectorAll('[data-panel]').forEach((panel) => {
         panel.classList.toggle('hidden', panel.dataset.panel !== tabName);
+      });
+    }
+    function activateReviewTab(tabName) {
+      document.querySelectorAll('[data-review-tab]').forEach((tab) => {
+        tab.classList.toggle('active', tab.dataset.reviewTab === tabName);
+      });
+      document.querySelectorAll('[data-review-panel]').forEach((panel) => {
+        panel.classList.toggle('hidden', panel.dataset.reviewPanel !== tabName);
       });
     }
     const answerFor = (question) => {
@@ -308,7 +357,10 @@
     };
     const validationKey = (id, episodeNumber) => `${id}:${episodeNumber ?? 0}`;
     const isValidated = (item) => validatedIds.has(validationKey(item.id, item.episodeNumber));
-    const reviewStatusFor = (item) => isValidated(item) ? 'validated' : effectiveStatus(item.episode);
+    const reviewStatusFor = (item) => {
+      if (effectiveStatus(item.episode) === 'published') return 'published';
+      return isValidated(item) ? 'validated' : effectiveStatus(item.episode);
+    };
 
     function saveValidationState() {
       try {
@@ -356,12 +408,13 @@
 
     function renderSummary() {
       const count = episodes.length;
-      const total = { generated: 0, updated: 0, validated: 0 };
+      const total = { generated: 0, updated: 0, validated: 0, published: 0 };
       for (const item of episodes) total[reviewStatusFor(item)]++;
       document.querySelector('#episode-count').textContent = `${count} episode${count === 1 ? '' : 's'} found`;
       document.querySelector('#generated-count').textContent = `${total.generated} not validated`;
       document.querySelector('#updated-count').textContent = `${total.updated} updated`;
       document.querySelector('#validated-count').textContent = `${total.validated} validated`;
+      document.querySelector('#published-count').textContent = `${total.published} published`;
       renderEpisodeLibrary();
     }
 
@@ -393,8 +446,7 @@
           ? `<div class="thumbnail-version-grid">
               ${item.thumbnailVersions.map((version) => `
                 <img class="full" src="${escapeHtml(version.thumbnailUrl)}" alt="Full thumbnail ${escapeHtml(version.name)}" title="${escapeHtml(version.generatedAt || version.name)}">
-                <img src="${escapeHtml(version.shortPart1Url)}" alt="Short 1 thumbnail ${escapeHtml(version.name)}">
-                <img src="${escapeHtml(version.shortPart2Url)}" alt="Short 2 thumbnail ${escapeHtml(version.name)}">
+                ${(version.shortUrls || []).map((url) => `<img src="${escapeHtml(url)}" alt="Short thumbnail ${escapeHtml(version.name)}">`).join('')}
               `).join('')}
             </div>`
           : '';
@@ -439,18 +491,31 @@
       const filter = filterSelect.value;
       return episodes.filter((item) => {
         const status = reviewStatusFor(item);
-        if (filter === 'new') return !isValidated(item);
+        if (filter === 'new') return status !== 'published' && !isValidated(item);
         if (filter === 'validated') return isValidated(item);
         if (filter === 'generated') return status === 'generated';
+        if (filter === 'updated') return status === 'updated';
+        if (filter === 'published') return status === 'published';
+        if (filter === 'unpublished') return status !== 'published';
         return true;
       });
     }
 
     function updateSelect() {
       const visible = visibleEpisodes();
-      if (!visible.some((item) => item.id === selectedId)) selectedId = visible[0]?.id ?? '';
+      const previousId = selectedId;
+      if (!visible.some((item) => item.id === selectedId)) {
+        const lowest = visible.reduce((result, item) => {
+          const number = Number.isFinite(item.episodeNumber) && item.episodeNumber > 0
+            ? item.episodeNumber : Infinity;
+          const current = Number.isFinite(result?.episodeNumber) && result.episodeNumber > 0
+            ? result.episodeNumber : Infinity;
+          return !result || number < current ? item : result;
+        }, null);
+        selectedId = lowest?.id ?? '';
+      }
       renderEpisodeOptions(visible);
-      if (!draft || !visible.some((item) => item.id === selectedId)) {
+      if (!draft || selectedId !== previousId || !selectedId) {
         const selected = visible.find((item) => item.id === selectedId);
         draft = selected ? structuredClone(selected.episode) : null;
         dirty = false;
@@ -476,21 +541,18 @@
         ? 'validated' : effectiveStatus(draft);
       const episodeDirectoryName = `episode-${String(selected.episodeNumber || 0).padStart(4, '0')}`;
       const fullThumbnailUrl = selected.thumbnailUrl || `/out/${episodeDirectoryName}/thumbnail.png`;
-      const short1ThumbnailUrl = `/out/${episodeDirectoryName}/short-thumbnail-part-1.png`;
-      const short2ThumbnailUrl = `/out/${episodeDirectoryName}/short-thumbnail-part-2.png`;
+      const shortThumbnailUrl = `/out/${episodeDirectoryName}/short-thumbnail.png`;
       const metadata = selected.youtube;
       const metadataTags = metadata?.tags?.length ? metadata.tags.join(', ') : 'Not set';
       const metadataDescription = metadata?.description || 'YouTube description not generated.';
       const fullVideoUrl = `/out/${episodeDirectoryName}/final-${selectedVideoResolution}.mp4`;
-      const short1VideoUrl = `/out/${episodeDirectoryName}/final-short-part-1-${selectedVideoResolution}.mp4`;
-      const short2VideoUrl = `/out/${episodeDirectoryName}/final-short-part-2-${selectedVideoResolution}.mp4`;
+      const shortVideoUrl = `/out/${episodeDirectoryName}/final-short-${selectedVideoResolution}.mp4`;
       const videoReady = selected.production?.video?.status === 'complete';
       const thumbnailVersions = selected.thumbnailVersions?.length
         ? `<div class="thumbnail-preview-grid">
             ${selected.thumbnailVersions.map((version) => `
               <img src="${escapeHtml(version.thumbnailUrl)}" alt="Full thumbnail ${escapeHtml(version.name)}" title="${escapeHtml(version.generatedAt || version.name)}">
-              <img src="${escapeHtml(version.shortPart1Url)}" alt="Short 1 thumbnail ${escapeHtml(version.name)}">
-              <img src="${escapeHtml(version.shortPart2Url)}" alt="Short 2 thumbnail ${escapeHtml(version.name)}">
+              ${(version.shortUrls || []).map((url) => `<img src="${escapeHtml(url)}" alt="Short thumbnail ${escapeHtml(version.name)}">`).join('')}
             `).join('')}
           </div>`
         : '<div class="thumbnail-preview-placeholder">No thumbnail versions</div>';
@@ -504,6 +566,7 @@
             <button class="generate" id="generate-audio-button">Generate audio</button>
             <button class="generate" id="generate-video-button">Generate video</button>
             <button class="validate" id="validate-button">Validate episode</button>
+            <button class="publish" id="publish-button">${status === 'published' ? 'Published' : 'Mark as published'}</button>
             <button class="save" id="save-button">Save changes</button>
           </div>
         </div>
@@ -518,10 +581,75 @@
             </select>
           </label>
         </div>
-        <div class="review-panes">
-          <details class="review-pane" open>
-            <summary>Thumbnails</summary>
-            <div class="review-pane-body">
+        <nav class="review-subtabs" aria-label="Episode content tabs">
+          <button type="button" class="review-subtab active" data-review-tab="questions">Questions</button>
+          <button type="button" class="review-subtab" data-review-tab="metadata">Metadata</button>
+          <button type="button" class="review-subtab" data-review-tab="thumbnails">Thumbnails</button>
+          <button type="button" class="review-subtab" data-review-tab="videos">Videos</button>
+        </nav>
+        <div class="review-panel" data-review-panel="questions">
+          ${draft.viewerChallenge ? `<section class="challenge-card">
+            <h3>Viewer challenge</h3>
+            <div class="challenge-fields">
+              <label class="field"><span class="question-label">Challenge question</span>
+                <input data-challenge-field="question" value="${escapeHtml(draft.viewerChallenge.question)}">
+              </label>
+              <label class="field"><span class="question-label">Challenge answer</span>
+                <input data-challenge-field="answer" value="${escapeHtml(draft.viewerChallenge.answer)}">
+              </label>
+            </div>
+          </section>` : ''}
+          ${draft.pictureReviewIssues?.length ? `<div class="validation-result invalid"><strong>Picture clues need review</strong><ul>${draft.pictureReviewIssues.map((issue) => `<li>${escapeHtml(issue)}</li>`).join('')}</ul></div>` : ''}
+          <section class="challenge-card">
+            <h3>Thumbnail featured questions</h3>
+            <div class="thumbnail-selector-grid">
+              ${[
+                ['landscapeQuestionIndex', 'Full episode thumbnail', draft.questions],
+                ['shortQuestionIndex', 'Short thumbnail', (draft.shortQuestionIndices || draft.questions.map((_, index) => index).slice(5, 15)).map((index) => draft.questions[index]).filter(Boolean)],
+              ].map(([field, label, choices]) => {
+                const selections = draft.thumbnailSelections || {};
+                const selectedIndex = selections[field] ?? -1;
+                return `<label class="field"><span class="question-label">${escapeHtml(label)}</span>
+                  <select data-thumbnail-field="${escapeHtml(field)}">
+                    <option value="-1" ${selectedIndex < 0 ? 'selected' : ''}>Automatic selection</option>
+                    ${choices.map((question, index) => {
+                      const actualIndex = draft.questions.indexOf(question);
+                      return `<option value="${index}" ${selectedIndex === index ? 'selected' : ''}>${actualIndex + 1}. ${escapeHtml(question.prompt)}</option>`;
+                    }).join('')}
+                  </select>
+                </label>`;
+              }).join('')}
+            </div>
+          </section>
+          <div id="validation-result"></div>
+          <div class="production-heading">
+            <span>Production status · ${escapeHtml(draft.episodeTitle || selected.title)}</span>
+            <button type="button" class="refresh-status" id="refresh-status-button" aria-label="Refresh selected episode status" title="Refresh selected episode status">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path>
+                <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
+              </svg>
+              Refresh
+            </button>
+          </div>
+          <div id="production-status" class="production"></div>
+          ${draft.questions.length
+            ? '<div id="questions"></div>'
+            : '<div class="empty">No questions yet. Open Metadata to review the episode details while questions are generated.</div>'}
+          <div class="hint">Edits are written to the episode JSON file. Saving edits changes its status to Updated.</div>
+        </div>
+        <div class="review-panel hidden" data-review-panel="metadata">
+          <section class="challenge-card">
+            <h3>YouTube metadata</h3>
+            <dl class="metadata-grid">
+              <dt>YouTube title</dt><dd>${escapeHtml(metadata?.title || 'Not generated')}</dd>
+              <dt>Description</dt><dd>${escapeHtml(metadataDescription)}</dd>
+              <dt>Tags</dt><dd>${escapeHtml(metadataTags)}</dd>
+              <dt>Category</dt><dd>${escapeHtml(metadata?.categoryId || 'Not set')}</dd>
+            </dl>
+          </section>
+        </div>
+        <div class="review-panel hidden" data-review-panel="thumbnails">
               <section class="thumbnail-preview-card">
                 <div>
                   <h3>Episode thumbnails</h3>
@@ -530,102 +658,38 @@
                     : '<div class="thumbnail-preview-placeholder">Thumbnail not generated</div>'}
                 </div>
                 <div>
-                  <h3>Short thumbnails</h3>
+                  <h3>Short thumbnail</h3>
                   ${selected.production?.thumbnails?.status === 'complete'
                     ? `<div class="thumbnail-preview-shorts">
-                        <img src="${escapeHtml(short1ThumbnailUrl)}" alt="Short 1 thumbnail">
-                        <img src="${escapeHtml(short2ThumbnailUrl)}" alt="Short 2 thumbnail">
+                        <img src="${escapeHtml(shortThumbnailUrl)}" alt="Short thumbnail">
                       </div>`
                     : '<div class="thumbnail-preview-placeholder">Short thumbnails not generated</div>'}
                 </div>
               </section>
               <h3>Thumbnail generations</h3>
               ${thumbnailVersions}
-            </div>
-          </details>
-          <details class="review-pane">
-            <summary>YouTube metadata</summary>
-            <div class="review-pane-body">
-              <dl class="metadata-grid">
-                <dt>YouTube title</dt><dd>${escapeHtml(metadata?.title || 'Not generated')}</dd>
-                <dt>Description</dt><dd>${escapeHtml(metadataDescription)}</dd>
-                <dt>Tags</dt><dd>${escapeHtml(metadataTags)}</dd>
-                <dt>Category</dt><dd>${escapeHtml(metadata?.categoryId || 'Not set')}</dd>
-              </dl>
-            </div>
-          </details>
-          <details class="review-pane">
-            <summary>Generated videos</summary>
-            <div class="review-pane-body">
+        </div>
+        <div class="review-panel hidden" data-review-panel="videos">
+          <section class="challenge-card">
+            <h3>Generated videos</h3>
               ${videoReady
                 ? `<div class="video-grid">
                     <article><h4>Full episode · ${escapeHtml(selectedVideoResolution)}</h4><video controls preload="metadata" src="${escapeHtml(fullVideoUrl)}"></video></article>
-                    <article><h4>Short 1 · ${escapeHtml(selectedVideoResolution)}</h4><video controls preload="metadata" src="${escapeHtml(short1VideoUrl)}"></video></article>
-                    <article><h4>Short 2 · ${escapeHtml(selectedVideoResolution)}</h4><video controls preload="metadata" src="${escapeHtml(short2VideoUrl)}"></video></article>
+                    <article><h4>Short · ${escapeHtml(selectedVideoResolution)}</h4><video controls preload="metadata" src="${escapeHtml(shortVideoUrl)}"></video></article>
                   </div>
                   <div class="video-links">
                     ${['720p', '1080p', '1440p', '4k'].map((resolution) => `
                       <a href="/out/${episodeDirectoryName}/final-${resolution}.mp4" target="_blank" rel="noreferrer">Open full video · ${resolution}</a>
-                      <a href="/out/${episodeDirectoryName}/final-short-part-1-${resolution}.mp4" target="_blank" rel="noreferrer">Open short 1 · ${resolution}</a>
-                      <a href="/out/${episodeDirectoryName}/final-short-part-2-${resolution}.mp4" target="_blank" rel="noreferrer">Open short 2 · ${resolution}</a>
+                      <a href="/out/${episodeDirectoryName}/final-short-${resolution}.mp4" target="_blank" rel="noreferrer">Open short · ${resolution}</a>
                     `).join('')}
                   </div>`
                 : '<div class="thumbnail-preview-placeholder">Videos not generated</div>'}
-            </div>
-          </details>
+          </section>
         </div>
-        ${draft.viewerChallenge ? `<section class="challenge-card">
-          <h3>Viewer challenge</h3>
-          <div class="challenge-fields">
-            <label class="field"><span class="question-label">Challenge question</span>
-              <input data-challenge-field="question" value="${escapeHtml(draft.viewerChallenge.question)}">
-            </label>
-            <label class="field"><span class="question-label">Challenge answer</span>
-              <input data-challenge-field="answer" value="${escapeHtml(draft.viewerChallenge.answer)}">
-            </label>
-          </div>
-        </section>` : ''}
-        <section class="challenge-card">
-          <h3>Thumbnail featured questions</h3>
-          <div class="thumbnail-selector-grid">
-            ${[
-              ['landscapeQuestionIndex', 'Full episode thumbnail', draft.questions],
-              ['shortPart1QuestionIndex', 'Short 1 thumbnail', draft.questions.slice(0, 10)],
-              ['shortPart2QuestionIndex', 'Short 2 thumbnail', draft.questions.slice(10, 20)],
-            ].map(([field, label, choices]) => {
-              const selections = draft.thumbnailSelections || {};
-              const selectedIndex = field === 'shortPart1QuestionIndex'
-                ? selections[field] ?? -1
-                : selections[field] ?? -1;
-              return `<label class="field"><span class="question-label">${escapeHtml(label)}</span>
-                <select data-thumbnail-field="${escapeHtml(field)}">
-                  <option value="-1" ${selectedIndex < 0 ? 'selected' : ''}>Automatic selection</option>
-                  ${choices.map((question, index) => {
-                    const actualIndex = field === 'shortPart2QuestionIndex' ? index + 10 : index;
-                    return `<option value="${actualIndex}" ${selectedIndex === actualIndex ? 'selected' : ''}>${actualIndex + 1}. ${escapeHtml(question.prompt)}</option>`;
-                  }).join('')}
-                </select>
-              </label>`;
-            }).join('')}
-          </div>
-        </section>
-        <div id="validation-result"></div>
-        <div class="production-heading">
-          <span>Production status · ${escapeHtml(draft.episodeTitle || selected.title)}</span>
-          <button type="button" class="refresh-status" id="refresh-status-button" aria-label="Refresh selected episode status" title="Refresh selected episode status">
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <path d="M20 7v5h-5"></path><path d="M4 17v-5h5"></path>
-              <path d="M5.6 9a7 7 0 0 1 11.6-2L20 12M4 12l2.8 5a7 7 0 0 0 11.6-2"></path>
-            </svg>
-            Refresh
-          </button>
-        </div>
-        <div id="production-status" class="production"></div>
-        <div id="questions"></div>
-        <div class="hint">Edits are written to the episode JSON file. Saving edits changes its status to Updated.</div>`;
+      `;
       renderValidationResult();
       renderProduction();
-      document.querySelector('#questions').innerHTML = draft.questions.map((question, index) => `
+      if (draft.questions.length) document.querySelector('#questions').innerHTML = draft.questions.map((question, index) => `
         <article class="question">
           <div class="number">${index + 1}</div>
           <div class="question-fields">
@@ -637,6 +701,9 @@
             </label>
             ${question.mode === 'clue' ? `<label class="field"><span class="question-label">Clue</span>
               <input data-index="${index}" data-field="clue" value="${escapeHtml(question.clue)}">
+            </label>` : ''}
+            ${question.clueImage ? `<label class="field"><span class="question-label">Original image description</span>
+              <input data-index="${index}" data-field="clueImagePrompt" value="${escapeHtml(question.clueImagePrompt)}">
             </label>` : ''}
             ${question.mode !== 'multiple-choice' ? `<label class="field"><span class="question-label">${question.mode === 'odd-one-out' ? 'Answer / explanation' : 'Answer'}</span>
               <span class="answer-value">${flagPreviewMarkup(answerFor(question), draft.topic === 'National Flags')}<input data-index="${index}" data-field="answer" value="${escapeHtml(answerFor(question))}"></span>
@@ -659,6 +726,9 @@
           }
           else if (input.dataset.field === 'clue') {
             question.clue = input.value;
+          }
+          else if (input.dataset.field === 'clueImagePrompt') {
+            question.clueImagePrompt = input.value;
           }
           else if (input.dataset.field === 'ttsAnswer') {
             question.ttsAnswer = input.value;
@@ -729,6 +799,7 @@
       document.querySelector('#refresh-status-button').addEventListener('click', () => refreshStatuses(true));
       document.querySelector('#save-button').addEventListener('click', () => saveEpisode());
       document.querySelector('#validate-button').addEventListener('click', () => runValidation());
+      document.querySelector('#publish-button').addEventListener('click', () => publishEpisode());
       document.querySelector('#generate-audio-button').addEventListener('click', () => startJob('audio'));
       document.querySelector('#generate-thumbnails-button').addEventListener('click', () =>
         startJob('thumbnails'),
@@ -739,6 +810,10 @@
       document.querySelector('#generate-video-button').addEventListener('click', () =>
         startJob('video', selectedVideoResolution),
       );
+      document.querySelectorAll('[data-review-tab]').forEach((tab) => {
+        tab.addEventListener('click', () => activateReviewTab(tab.dataset.reviewTab));
+      });
+      activateReviewTab(draft.questions.length ? 'questions' : 'metadata');
     }
 
     function renderValidationResult() {
@@ -769,12 +844,17 @@
         const isCurrentJob = activeJob?.episodeId === selected.id && activeJob.task === task;
         const queuedJob = queuedJobs.find((candidate) => candidate.episodeId === selected.id && candidate.task === task);
         const state = isCurrentJob ? activeJob[task] || job : queuedJob?.[task] || job;
+        const progress = state.status === 'running' ? state.progress : null;
+        const progressLabel = progress && Number.isInteger(progress.percent) && progress.percent >= 0 && progress.percent <= 100
+          ? `${progress.phase === 'encoding' ? 'Encoding' : 'Rendering frames'}: ${progress.percent}% (${progress.completed}/${progress.total})`
+          : '';
         return `<div class="production-card">
           <div class="production-title">${task === 'questions' ? 'Question generation' : task === 'audio' ? 'Audio generation' : task === 'thumbnails' ? 'Thumbnail generation' : 'Video generation'}
             <span class="job-state ${escapeHtml(state.status || 'pending')}">${escapeHtml(state.status || 'pending')}</span>
           </div>
           <div class="production-stage">${escapeHtml(state.stage || productionLabel(state))}</div>
-          <div class="production-detail">${escapeHtml(state.detail || (task === 'video' ? audioReady ? 'Full video + two shorts' : 'Generate audio before video' : task === 'audio' ? 'Episode voiceovers' : task === 'thumbnails' ? 'Landscape and vertical short thumbnails' : 'Episode questions and challenge'))}</div>
+          ${progressLabel ? `<label class="production-detail">${escapeHtml(progressLabel)}<progress class="render-progress" value="${progress.percent}" max="100" aria-label="${escapeHtml(progressLabel)}"></progress></label>` : ''}
+          <div class="production-detail">${escapeHtml(state.detail || (task === 'video' ? audioReady ? 'Full video + short video' : 'Generate audio before video' : task === 'audio' ? 'Episode voiceovers' : task === 'thumbnails' ? 'Landscape and vertical short thumbnails' : 'Episode questions and challenge'))}</div>
         </div>`;
       }).join('');
       const indicator = document.querySelector('#generation-indicator');
@@ -784,12 +864,16 @@
           : activeJob?.task === 'video' ? 'video'
             : activeJob?.task === 'thumbnails' ? 'thumbnails' : 'audio';
         const currentStage = activeJob?.[activeJob.task]?.stage || 'Starting';
+        const currentProgress = activeJob?.[activeJob.task]?.progress;
+        const progressText = Number.isInteger(currentProgress?.percent)
+          ? ` · ${currentProgress.phase === 'encoding' ? 'Encoding' : 'Rendering frames'} ${currentProgress.percent}%`
+          : '';
         const queuedText = queuedJobs.length
           ? ` · ${queuedJobs.length} job${queuedJobs.length === 1 ? '' : 's'} queued`
           : '';
         indicator.style.display = activeJob || queuedJobs.length ? 'block' : 'none';
         indicator.textContent = activeJob
-          ? `Episode ${activeJob.episodeNumber}: ${currentTask} · ${currentStage}${queuedText}`
+          ? `Episode ${activeJob.episodeNumber}: ${currentTask} · ${currentStage}${progressText}${queuedText}`
           : `${queuedJobs.length} job${queuedJobs.length === 1 ? '' : 's'} waiting in queue`;
       }
     }
@@ -820,7 +904,13 @@
         const response = await fetch(url, {
           method: 'POST',
           headers: { 'content-type': 'application/json' },
-          body: JSON.stringify({ task, ...(task === 'video' ? { resolution } : {}) }),
+          body: JSON.stringify({
+            task,
+            ...(task === 'video' ? { resolution } : {}),
+            ...(task === 'questions' && document.querySelector('#new-format').value === 'picture-guess'
+              ? { format: 'picture-guess', topic: document.querySelector('#guess-topic').value, visuals: document.querySelector('#guess-visuals').value }
+              : {}),
+          }),
         });
         const result = await response.json();
         if (!response.ok) {
@@ -888,6 +978,7 @@
       const thumbnailsButton = document.querySelector('#generate-thumbnails-button');
       const videoButton = document.querySelector('#generate-video-button');
       const validateButton = document.querySelector('#validate-button');
+      const publishButton = document.querySelector('#publish-button');
       const saveButton = document.querySelector('#save-button');
       const nextButton = document.querySelector('#generate-next-button');
       const selectedTaskActive = (task) => activeJob?.episodeId === selectedId && activeJob.task === task ||
@@ -908,10 +999,41 @@
       }
       if (nextButton) nextButton.disabled = forceDisabled || validationBusy || busy;
       if (validateButton) validateButton.disabled = forceDisabled || validationBusy || Boolean(activeJob?.episodeId === selectedId);
+      if (publishButton) {
+        publishButton.disabled = forceDisabled || busy || validationBusy || reviewStatusFor(selectedEpisode) === 'published';
+        publishButton.textContent = reviewStatusFor(selectedEpisode) === 'published' ? 'Published' : 'Mark as published';
+      }
       if (saveButton) saveButton.disabled = forceDisabled || busy || !dirty;
       document.querySelectorAll('[data-index], [data-challenge-field]').forEach((input) => {
         input.disabled = forceDisabled || validationBusy || busy;
       });
+    }
+
+    async function publishEpisode() {
+      const selected = episodes.find((item) => item.id === selectedId);
+      if (!selected || !draft) return;
+      if (dirty && !window.confirm('Save the current edits and mark this episode as published?')) return;
+      updateControlStates(true);
+      try {
+        const response = await fetch(`/api/episodes/${encodeURIComponent(selectedId)}`, {
+          method: 'PUT',
+          headers: { 'content-type': 'application/json' },
+          body: JSON.stringify({ episode: draft, status: 'published' }),
+        });
+        const result = await response.json();
+        if (!response.ok) throw new Error(result.error || 'Could not mark this episode as published.');
+        draft.reviewStatus = 'published';
+        selected.episode = structuredClone(draft);
+        dirty = false;
+        renderSummary();
+        renderEpisodeOptions();
+        renderEditor();
+        updateControlStates();
+        showNotice('Episode marked as published.');
+      } catch (error) {
+        showNotice(error.message, true);
+        updateControlStates();
+      }
     }
 
     async function saveEpisode() {
@@ -1015,7 +1137,7 @@
       queuedJobs = jobs.queued;
       episodes = result;
       renderSummary();
-      selectedId = episodes[0]?.id ?? '';
+      selectedId = '';
       updateSelect();
       updateControlStates();
     }
@@ -1043,6 +1165,9 @@
       updateSelect();
     });
     document.querySelector('#generate-next-button').addEventListener('click', () => startJob('questions'));
+    document.querySelector('#new-format').addEventListener('change', (event) => {
+      document.querySelector('#picture-guess-options').hidden = event.target.value !== 'picture-guess';
+    });
     document.querySelectorAll('[data-tab]').forEach((tab) => {
       tab.addEventListener('click', () => activateTab(tab.dataset.tab));
     });

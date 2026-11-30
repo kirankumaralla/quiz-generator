@@ -1,0 +1,862 @@
+{
+  "channelName": "Quiz Kitz",
+  "channelLogo": "images/brand/quiz-kitz-logo-transparent.png",
+  "channelLogoThemed": "images/brand/quiz-kitz-logo-transparent.png",
+  "episodeNumber": 23,
+  "format": "christmas-special",
+  "kokoroVoice": "am_santa",
+  "openaiTtsVoice": "onyx",
+  "musicTrack": "audio/bg-music/bg-music1.mp3",
+  "topicImage": "images/episodes/episode-0023-topic.png",
+  "episodeTitle": "Christmas Quiz Extravaganza!",
+  "subtitle": "50 Festive Questions and Riddles",
+  "topic": "Christmas",
+  "introSec": 10,
+  "introNarration": "Ho ho ho! Welcome to Quiz Kitz! Get ready for fifty festive questions and riddles. Grab your family and let's play!",
+  "outroSec": 9,
+  "answerDelaySec": 0.5,
+  "brainBreak": {
+    "title": "Snowy Fun Facts",
+    "durationSec": 60,
+    "facts": [
+      "Snowflakes usually have six sides.",
+      "Reindeer are excellent swimmers.",
+      "Poinsettia plants are native to Mexico.",
+      "Evergreen trees keep their green leaves or needles throughout the year."
+    ],
+    "challengeQuestion": "How many sides do snowflakes usually have?",
+    "challengeAnswer": "Six",
+    "ttsText": "Ho ho ho! Time for a snowy brain break! Snowflakes usually have six sides. Reindeer are excellent swimmers. Poinsettia plants are native to Mexico. Evergreen trees keep their green leaves or needles throughout the year. Now, how many sides do snowflakes usually have? Six!"
+  },
+  "viewerChallenge": {
+    "question": "Which country is credited with starting the tradition of the Christmas tree?",
+    "answer": "Germany, Germany popularised Christmas trees in the 16th century, and the tradition spread when Prince Albert (German-born) introduced them to England in the 1840s."
+  },
+  "previousViewerChallenge": {
+    "question": "If you have 3 apples and you take away 2, how many do you have?",
+    "answer": "2"
+  },
+  "subscribePrompt": "Ho ho ho! Thanks for playing our Christmas quiz! Share your score and subscribe to Quiz Kitz for more fun challenges. Happy holidays!",
+  "questions": [
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "On which date is Christmas Day celebrated?",
+      "options": [
+        "December 25",
+        "December 1",
+        "January 1",
+        "October 31"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is December 25!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "What color is Santa's traditional suit?",
+      "options": [
+        "Purple",
+        "Red",
+        "Orange",
+        "Turquoise"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Red!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "riddle",
+      "prompt": "I have a carrot nose but cannot smell. What am I?",
+      "ttsPrompt": "Here's a riddle: I have a carrot nose but cannot smell. What am I?",
+      "options": [
+        "A reindeer",
+        "A penguin",
+        "A snowman",
+        "A snowflake"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is A snowman!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "What glows on Rudolph's face?",
+      "options": [
+        "His blue ears",
+        "His green whiskers",
+        "His yellow chin",
+        "His red nose"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is His red nose!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "What do people often put on top of a Christmas tree?",
+      "options": [
+        "A star",
+        "A saucepan",
+        "A shoe",
+        "A pillow"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is A star!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "riddle",
+      "prompt": "I am a sock for gifts, not feet. What am I?",
+      "ttsPrompt": "Here's a riddle: I am a sock for gifts, not feet. What am I?",
+      "options": [
+        "A mitten",
+        "A stocking",
+        "A scarf",
+        "A hat"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is A stocking!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "Which helpers make toys in Santa stories?",
+      "options": [
+        "Mermaids",
+        "Pirates",
+        "Elves",
+        "Robots"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is Elves!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "What sweet spiced cookie can be shaped like a person?",
+      "options": [
+        "Popcorn",
+        "Pretzel",
+        "Cracker",
+        "Gingerbread"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is Gingerbread!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "riddle",
+      "prompt": "I have branches and ornaments but no birds. What am I?",
+      "ttsPrompt": "Here's a riddle: I have branches and ornaments but no birds. What am I?",
+      "options": [
+        "A Christmas tree",
+        "A fireplace",
+        "A sleigh",
+        "A snowball"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is A Christmas tree!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "In many stories, how does Santa enter a house?",
+      "options": [
+        "Through a tunnel",
+        "Through a chimney",
+        "Through a refrigerator",
+        "Through a mailbox"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Through a chimney!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "Which season is Christmas in for much of the Northern Hemisphere?",
+      "options": [
+        "Spring",
+        "Summer",
+        "Winter",
+        "Autumn"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is Winter!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "riddle",
+      "prompt": "I ring, but I have no phone. What am I?",
+      "ttsPrompt": "Here's a riddle: I ring, but I have no phone. What am I?",
+      "options": [
+        "A ribbon",
+        "A candle",
+        "A cookie",
+        "A bell"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is A bell!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "EASY",
+      "questionType": "trivia",
+      "prompt": "What do people call the night before Christmas Day?",
+      "options": [
+        "Christmas Eve",
+        "New Year's Day",
+        "Halloween",
+        "Boxing Day"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Christmas Eve!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "Which season is Christmas in Australia?",
+      "options": [
+        "Winter",
+        "Summer",
+        "Spring",
+        "Autumn"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Summer!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "riddle",
+      "prompt": "I am wrapped in paper and hide a surprise. What am I?",
+      "ttsPrompt": "Here's a riddle: I am wrapped in paper and hide a surprise. What am I?",
+      "options": [
+        "A snowflake",
+        "A star",
+        "A present",
+        "A cloud"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is A present!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "In Santa stories, where is his workshop usually located?",
+      "options": [
+        "The Moon",
+        "The Sahara",
+        "The bottom of the ocean",
+        "The North Pole"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is The North Pole!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "What sparkly strands are used to decorate a tree?",
+      "options": [
+        "Tinsel",
+        "Spaghetti",
+        "Shoelaces",
+        "Noodles"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Tinsel!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "riddle",
+      "prompt": "I have a hook but catch no fish, and I taste sweet. What am I?",
+      "ttsPrompt": "Here's a riddle: I have a hook but catch no fish, and I taste sweet. What am I?",
+      "options": [
+        "A fishing rod",
+        "A candy cane",
+        "A spoon",
+        "A mitten"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is A candy cane!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "In the Christmas Nativity story, where was Jesus born?",
+      "options": [
+        "Paris",
+        "Sydney",
+        "Bethlehem",
+        "Tokyo"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is Bethlehem!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "In the Nativity story, who visited the baby after hearing from angels?",
+      "options": [
+        "Astronauts",
+        "Sailors",
+        "Firefighters",
+        "Shepherds"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is Shepherds!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "riddle",
+      "prompt": "I fall from the sky, but melt in your hand. What am I?",
+      "ttsPrompt": "Here's a riddle: I fall from the sky, but melt in your hand. What am I?",
+      "options": [
+        "A snowflake",
+        "A leaf",
+        "A feather",
+        "A pebble"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is A snowflake!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "Which gift in the Nativity story was brought by wise men?",
+      "options": [
+        "A bicycle",
+        "Gold",
+        "A backpack",
+        "A toy train"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Gold!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "What plant with red berries is a classic holiday decoration?",
+      "options": [
+        "Cactus",
+        "Bamboo",
+        "Holly",
+        "Seaweed"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is Holly!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "riddle",
+      "prompt": "I have a wick and glow, but I am not a star. What am I?",
+      "ttsPrompt": "Here's a riddle: I have a wick and glow, but I am not a star. What am I?",
+      "options": [
+        "A snowball",
+        "A bell",
+        "A boot",
+        "A candle"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is A candle!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "MEDIUM",
+      "questionType": "trivia",
+      "prompt": "What is a Yule log cake shaped like?",
+      "options": [
+        "A log",
+        "A football",
+        "A bicycle",
+        "A cloud"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is A log!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "What is December 26 called in the United Kingdom?",
+      "options": [
+        "Earth Day",
+        "Boxing Day",
+        "May Day",
+        "New Year's Eve"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Boxing Day!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "riddle",
+      "prompt": "I have four legs and antlers, and pull Santa's sleigh. What am I?",
+      "ttsPrompt": "Here's a riddle: I have four legs and antlers, and pull Santa's sleigh. What am I?",
+      "options": [
+        "A dolphin",
+        "A rabbit",
+        "A reindeer",
+        "A penguin"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is A reindeer!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "What wooden holiday figure is made to crack nuts?",
+      "options": [
+        "A snow globe",
+        "A teddy bear",
+        "A rocking horse",
+        "A nutcracker"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is A nutcracker!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "What warm drink is often topped with marshmallows?",
+      "options": [
+        "Hot chocolate",
+        "Lemon juice",
+        "Iced tea",
+        "Tomato soup"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Hot chocolate!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "riddle",
+      "prompt": "I am made of ice and hang from a roof. What am I?",
+      "ttsPrompt": "Here's a riddle: I am made of ice and hang from a roof. What am I?",
+      "options": [
+        "A ribbon",
+        "An icicle",
+        "A leaf",
+        "A shoelace"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is An icicle!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "What do you call a song sung at Christmas time?",
+      "options": [
+        "A lullaby",
+        "A recipe",
+        "A carol",
+        "A riddle"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is A carol!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "What is usually placed inside a snow globe?",
+      "options": [
+        "A real ocean",
+        "A sandwich",
+        "A live elephant",
+        "A tiny scene"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is A tiny scene!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "riddle",
+      "prompt": "I am round, green, and hang on a door. What am I?",
+      "ttsPrompt": "Here's a riddle: I am round, green, and hang on a door. What am I?",
+      "options": [
+        "A wreath",
+        "A snowball",
+        "A plate",
+        "A hat"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is A wreath!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "Which clothing keeps your hands warm in snow?",
+      "options": [
+        "Sandals",
+        "Mittens",
+        "Sunglasses",
+        "A belt"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Mittens!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "What do you call a message sent to Santa?",
+      "options": [
+        "A recipe",
+        "A ticket",
+        "A letter",
+        "A map"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is A letter!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "riddle",
+      "prompt": "I have pages or little doors that count down to Christmas. What am I?",
+      "ttsPrompt": "Here's a riddle: I have pages or little doors that count down to Christmas. What am I?",
+      "options": [
+        "A cookbook",
+        "A map",
+        "A picture frame",
+        "An Advent calendar"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is An Advent calendar!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "Which animal is known for pulling a dog sled?",
+      "options": [
+        "A husky",
+        "A goldfish",
+        "A snail",
+        "A butterfly"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is A husky!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "HARD",
+      "questionType": "trivia",
+      "prompt": "What do you call frozen rain that forms a coating of ice?",
+      "options": [
+        "Sunshine",
+        "Freezing rain",
+        "Fog",
+        "A rainbow"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Freezing rain!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "riddle",
+      "prompt": "I am built from cookies and icing, but nobody lives inside. What am I?",
+      "ttsPrompt": "Here's a riddle: I am built from cookies and icing, but nobody lives inside. What am I?",
+      "options": [
+        "A birdhouse",
+        "A snow fort",
+        "A gingerbread house",
+        "A tent"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is A gingerbread house!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "What is the day after December 31?",
+      "options": [
+        "December 25",
+        "February 1",
+        "October 31",
+        "January 1"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is January 1!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "Which kind of animal is a penguin?",
+      "options": [
+        "A bird",
+        "A fish",
+        "A reptile",
+        "An insect"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is A bird!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "riddle",
+      "prompt": "I have runners but no legs, and glide across snow. What am I?",
+      "ttsPrompt": "Here's a riddle: I have runners but no legs, and glide across snow. What am I?",
+      "options": [
+        "A bicycle",
+        "A sled",
+        "A boat",
+        "A skateboard"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is A sled!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "What helps keep your neck warm outdoors in winter?",
+      "options": [
+        "A spoon",
+        "A belt",
+        "A scarf",
+        "A plate"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is A scarf!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "What might you leave outside for birds during cold weather?",
+      "options": [
+        "Plastic beads",
+        "Paint",
+        "Paper clips",
+        "Birdseed"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is Birdseed!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "riddle",
+      "prompt": "I am a house made of snow. What am I?",
+      "ttsPrompt": "Here's a riddle: I am a house made of snow. What am I?",
+      "options": [
+        "An igloo",
+        "A tent",
+        "A castle",
+        "A lighthouse"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is An igloo!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "How many days are in December?",
+      "options": [
+        "Twenty-eight",
+        "Thirty-one",
+        "Thirty",
+        "Thirty-two"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Thirty-one!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "What makes holiday lights shine?",
+      "options": [
+        "Sand",
+        "Cotton",
+        "Electricity",
+        "Wood"
+      ],
+      "correctIndex": 2,
+      "ttsAnswer": "The answer is Electricity!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "Which month comes before December?",
+      "options": [
+        "January",
+        "March",
+        "July",
+        "November"
+      ],
+      "correctIndex": 3,
+      "ttsAnswer": "The answer is November!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "Which craft material can add sparkle to a holiday card?",
+      "options": [
+        "Glitter",
+        "Gravel",
+        "Mud",
+        "Sandpaper"
+      ],
+      "correctIndex": 0,
+      "ttsAnswer": "The answer is Glitter!",
+      "timerSec": 15,
+      "revealSec": 5
+    },
+    {
+      "mode": "multiple-choice",
+      "tier": "IMPOSSIBLE",
+      "questionType": "trivia",
+      "prompt": "Which icy activity uses blades attached to boots?",
+      "options": [
+        "Swimming",
+        "Ice skating",
+        "Cycling",
+        "Jump rope"
+      ],
+      "correctIndex": 1,
+      "ttsAnswer": "The answer is Ice skating!",
+      "timerSec": 15,
+      "revealSec": 5
+    }
+  ],
+  "reviewStatus": "updated",
+  "thumbnailSelections": {
+    "landscapeQuestionIndex": 6,
+    "shortQuestionIndex": 6
+  }
+}

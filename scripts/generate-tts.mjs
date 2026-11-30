@@ -11,19 +11,25 @@ const EPISODE_PATH = path.resolve(process.env.EPISODE_PATH ?? 'src/data/episode.
 const TTS_ROOT = path.resolve('public/audio/tts');
 const SHARED_TTS_CACHE = path.join(TTS_ROOT, '.cache');
 
-const TTS_PROVIDER = (process.env.TTS_PROVIDER ?? 'kokoro').toLowerCase();
-const VOICE = TTS_PROVIDER === 'kokoro'
-  ? process.env.KOKORO_VOICE ?? 'bf_alice'
-  : process.env.OPENAI_TTS_VOICE ?? 'nova';
-const MODEL = TTS_PROVIDER === 'kokoro'
-  ? process.env.KOKORO_MODEL ?? 'onnx-community/Kokoro-82M-v1.0-ONNX'
-  : 'tts-1-hd';
-const AUDIO_EXTENSION = TTS_PROVIDER === 'kokoro' ? 'wav' : 'mp3';
+const requestedProvider = (process.env.TTS_PROVIDER ?? 'kokoro').toLowerCase();
+let TTS_PROVIDER = 'kokoro';
+let VOICE = process.env.KOKORO_VOICE ?? 'bf_alice';
+let MODEL = process.env.KOKORO_MODEL ?? 'onnx-community/Kokoro-82M-v1.0-ONNX';
+let AUDIO_EXTENSION = 'wav';
 const KOKORO_SPEED = Number(process.env.KOKORO_SPEED ?? '1.1');
 const PROMO_TTS_SPEED = 0.45;
 const PROMO_CTA_TTS_SPEED = 1.3;
 const KOKORO_DTYPE = process.env.KOKORO_DTYPE ?? 'q8';
 const KOKORO_DEVICE = process.env.KOKORO_DEVICE ?? 'cpu';
+
+class KokoroSynthesisError extends Error {}
+
+function useOpenAiSpeech(episode) {
+  TTS_PROVIDER = 'openai';
+  VOICE = episode.openaiTtsVoice ?? process.env.OPENAI_TTS_VOICE ?? 'nova';
+  MODEL = 'tts-1-hd';
+  AUDIO_EXTENSION = 'mp3';
+}
 
 async function findFfprobe() {
   if (process.env.FFPROBE_PATH) return process.env.FFPROBE_PATH;
@@ -82,7 +88,12 @@ async function createTtsEngine() {
     });
     return {
       async synthesize(text, outFile, speedOverride) {
-        const audio = await tts.generate(text, { voice: VOICE, speed: speedOverride ?? KOKORO_SPEED });
+        let audio;
+        try {
+          audio = await tts.generate(text, { voice: VOICE, speed: speedOverride ?? KOKORO_SPEED });
+        } catch (error) {
+          throw new KokoroSynthesisError('Kokoro synthesis failed', { cause: error });
+        }
         await audio.save(outFile);
       },
     };
@@ -161,10 +172,7 @@ async function fileExistsAt(filePath) {
   }
 }
 
-async function main() {
-  const engine = await createTtsEngine();
-
-  const episode = await validateEpisodeFile();
+async function generateEpisodeAudio(engine, episode) {
   const episodeNumber = episode.episodeNumber ?? 1;
   if (!Number.isInteger(episodeNumber) || episodeNumber < 1) {
     throw new Error(`Invalid episode number: ${episodeNumber}`);
@@ -186,7 +194,7 @@ async function main() {
     await synthesizeToFile(engine, resolveAnswerSpeech(q), path.join(episodeDir, `q-${i}-answer.${AUDIO_EXTENSION}`), cache, `q-${i}-answer`);
   }
 
-  const welcomeText = `Welcome to ${episode.channelName}! Today's topic is ${episode.topic ?? 'amazing knowledge'}, and this is episode ${episodeNumber}: ${episode.episodeTitle} ${episode.subtitle}. Get ready to play, learn, and take on the challenge. Let's get started!`;
+  const welcomeText = episode.introNarration ?? `Welcome to ${episode.channelName}! Today's challenge is ${episode.topic ?? 'amazing knowledge'}. Get ready to play, learn, and have fun!`;
   const welcomePath = path.join(episodeDir, `welcome-intro.${AUDIO_EXTENSION}`);
   await synthesizeToFile(engine, welcomeText, welcomePath, cache, 'welcome-intro');
   episode.introSec = Math.max(
@@ -218,8 +226,7 @@ async function main() {
       factDurations.push(await getAudioDurationSeconds(audioPath));
     }
 
-    const challengeText =
-      `Here's a challenge: ${episode.brainBreak.challengeQuestion} The answer is ${episode.brainBreak.challengeAnswer}.`;
+    const challengeText = `Here's a challenge: ${episode.brainBreak.challengeQuestion}`;
     const challengePath = path.join(episodeDir, `brain-break-challenge.${AUDIO_EXTENSION}`);
     await synthesizeToFile(
       engine,
@@ -227,6 +234,14 @@ async function main() {
       challengePath,
       cache,
       'brain-break-challenge',
+    );
+    const challengeAnswerPath = path.join(episodeDir, `brain-break-challenge-answer.${AUDIO_EXTENSION}`);
+    await synthesizeToFile(
+      engine,
+      `The answer is ${episode.brainBreak.challengeAnswer}.`,
+      challengeAnswerPath,
+      cache,
+      'brain-break-challenge-answer',
     );
     const resumePath = path.join(episodeDir, `quiz-resume.${AUDIO_EXTENSION}`);
     await synthesizeToFile(
@@ -240,12 +255,17 @@ async function main() {
 
     episode.brainBreak.ttsIntroDurationSec = introDuration;
     episode.brainBreak.ttsSegmentDurationsSec = factDurations;
-    episode.brainBreak.ttsChallengeDurationSec = await getAudioDurationSeconds(challengePath);
+    const challengeDurationSec = await getAudioDurationSeconds(challengePath);
+    const challengeAnswerDurationSec = await getAudioDurationSeconds(challengeAnswerPath);
+    episode.brainBreak.ttsChallengeDurationSec = challengeDurationSec;
+    episode.brainBreak.ttsChallengeAnswerDurationSec = challengeAnswerDurationSec;
     episode.brainBreak.ttsResumeDurationSec = resumeDuration;
     episode.brainBreak.durationSec =
       introDuration +
       factDurations.reduce((sum, duration) => sum + duration, 0) +
       episode.brainBreak.ttsChallengeDurationSec +
+      2 +
+      episode.brainBreak.ttsChallengeAnswerDurationSec +
       resumeDuration;
   }
 
@@ -270,18 +290,24 @@ async function main() {
   );
 
   if (episode.viewerChallenge?.question) {
-    const previousReveal = episode.previousViewerChallenge
-      ? `The answer to last episode's challenge was ${episode.previousViewerChallenge.answer}. `
-      : '';
     await synthesizeToFile(
       engine,
-      `${previousReveal}Here's your challenge: ${episode.viewerChallenge.question} Leave your answer in the comments, and we'll reveal it next episode!`,
+      `Here's your challenge: ${episode.viewerChallenge.question} Complete the quiz to discover the answer!`,
       path.join(episodeDir, `viewer-challenge.${AUDIO_EXTENSION}`),
       cache,
       'viewer-challenge'
     );
     episode.viewerChallengeDurationSec =
       (await getAudioDurationSeconds(path.join(episodeDir, `viewer-challenge.${AUDIO_EXTENSION}`))) + 0.35;
+    const answerPath = path.join(episodeDir, `viewer-challenge-answer.${AUDIO_EXTENSION}`);
+    await synthesizeToFile(
+      engine,
+      `The answer to the viewer challenge is: ${episode.viewerChallenge.answer}`,
+      answerPath,
+      cache,
+      'viewer-challenge-answer'
+    );
+    episode.viewerChallengeAnswerDurationSec = (await getAudioDurationSeconds(answerPath)) + 0.35;
   }
 
   if (episode.subscribePrompt) {
@@ -301,6 +327,37 @@ async function main() {
   await fs.writeFile(EPISODE_PATH, JSON.stringify(episode, null, 2));
   await fs.writeFile(cacheManifestPath, JSON.stringify(cache, null, 2));
   console.log(`✅ All TTS voiceovers ready with ${TTS_PROVIDER}/${VOICE}.`);
+}
+
+async function main() {
+  if (!['kokoro', 'openai'].includes(requestedProvider)) {
+    throw new Error(`Unsupported TTS_PROVIDER "${requestedProvider}". Use "openai" or "kokoro".`);
+  }
+  if (!Number.isFinite(KOKORO_SPEED) || KOKORO_SPEED <= 0) {
+    throw new Error(`Invalid KOKORO_SPEED "${process.env.KOKORO_SPEED}".`);
+  }
+  if (requestedProvider === 'openai') {
+    console.warn('TTS_PROVIDER=openai is set, but local Kokoro is tried first; OpenAI is a paid fallback.');
+  }
+  const episode = await validateEpisodeFile();
+  VOICE = episode.kokoroVoice ?? VOICE;
+  let engine;
+  try {
+    engine = await createTtsEngine();
+  } catch (error) {
+    console.warn(`Kokoro initialization failed: ${error.message}. Falling back to paid OpenAI.`);
+    useOpenAiSpeech(episode);
+    engine = await createTtsEngine();
+  }
+  try {
+    await generateEpisodeAudio(engine, structuredClone(episode));
+  } catch (error) {
+    if (!(error instanceof KokoroSynthesisError) || TTS_PROVIDER !== 'kokoro') throw error;
+    console.warn(`${error.message}: ${error.cause?.message}. Falling back to paid OpenAI and regenerating all audio.`);
+    useOpenAiSpeech(episode);
+    engine = await createTtsEngine();
+    await generateEpisodeAudio(engine, structuredClone(episode));
+  }
 }
 
 main().catch((err) => { console.error(err); process.exit(1); });

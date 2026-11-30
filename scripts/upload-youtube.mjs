@@ -76,7 +76,7 @@ async function main() {
   console.log('✅ Custom thumbnail applied.');
 
   await uploadVideo(youtube, {
-    filePath: path.join(episodeDir, 'final-short-part-1-1080p.mp4'),
+    filePath: path.join(episodeDir, 'final-short-1080p.mp4'),
     title: `${meta.episodeTitle} — Can You Beat All 6? #Shorts`.slice(0, 100),
     description: 'Play the full 15-round 4K challenge on our channel!\n\n#Shorts #Quiz #Trivia',
     tags: [...new Set(['Shorts', ...meta.tags])].slice(0, 20),

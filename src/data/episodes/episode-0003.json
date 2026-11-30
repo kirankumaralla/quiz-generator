@@ -12,7 +12,7 @@
   "answerDelaySec": 0.5,
   "brainBreak": {
     "title": "River Fun Facts",
-    "durationSec": 20.099999999999998,
+    "durationSec": 23.099999999999998,
     "facts": [
       "The Amazon River has no bridges.",
       "The Nile flows north.",
@@ -29,8 +29,9 @@
       3.125,
       2.7
     ],
-    "ttsChallengeDurationSec": 5,
-    "ttsResumeDurationSec": 2.075
+    "ttsChallengeDurationSec": 3.05,
+    "ttsResumeDurationSec": 2.075,
+    "ttsChallengeAnswerDurationSec": 2.95
   },
   "viewerChallenge": {
     "question": "I am thinking of a river. It has six letters, and if you remove the first letter, it becomes a word that means 'to flow'. What river am I thinking of? Comment your answer below!",
@@ -49,6 +50,7 @@
       "grid": [
         "🌊",
         "🌊",
+        "🏞️",
         "🌊",
         "🌊",
         "🌊",
@@ -57,11 +59,10 @@
         "🌊",
         "🌊",
         "🌊",
-        "🌊",
-        "🏞️"
+        "🌊"
       ],
       "columns": 4,
-      "oddIndex": 11,
+      "oddIndex": 2,
       "timerSec": 4,
       "revealSec": 2,
       "ttsAnswer": "The odd one out is the river emoji."
@@ -104,14 +105,14 @@
         "🏞️",
         "🏞️",
         "🏞️",
+        "🌊",
         "🏞️",
         "🏞️",
         "🏞️",
-        "🏞️",
-        "🌊"
+        "🏞️"
       ],
       "columns": 4,
-      "oddIndex": 11,
+      "oddIndex": 7,
       "timerSec": 4,
       "revealSec": 2,
       "ttsAnswer": "The odd one out is the water wave emoji."
@@ -238,6 +239,7 @@
         "🏞️",
         "🏞️",
         "🏞️",
+        "🌊",
         "🏞️",
         "🏞️",
         "🏞️",
@@ -246,11 +248,10 @@
         "🏞️",
         "🏞️",
         "🏞️",
-        "🏞️",
-        "🌊"
+        "🏞️"
       ],
       "columns": 5,
-      "oddIndex": 19,
+      "oddIndex": 10,
       "timerSec": 5,
       "revealSec": 2.5,
       "ttsAnswer": "The odd one out is the water wave emoji."
@@ -293,6 +294,7 @@
         "🏞️",
         "🏞️",
         "🏞️",
+        "🌊",
         "🏞️",
         "🏞️",
         "🏞️",
@@ -304,11 +306,10 @@
         "🏞️",
         "🏞️",
         "🏞️",
-        "🏞️",
-        "🌊"
+        "🏞️"
       ],
       "columns": 5,
-      "oddIndex": 19,
+      "oddIndex": 7,
       "timerSec": 5,
       "revealSec": 2.5,
       "ttsAnswer": "The odd one out is the water wave emoji."
@@ -336,15 +337,15 @@
         "🏞️",
         "🏞️",
         "🏞️",
+        "🌊",
         "🏞️",
         "🏞️",
         "🏞️",
         "🏞️",
-        "🏞️",
-        "🌊"
+        "🏞️"
       ],
       "columns": 6,
-      "oddIndex": 23,
+      "oddIndex": 18,
       "timerSec": 5,
       "revealSec": 2.8,
       "ttsAnswer": "The odd one out is the water wave emoji."
@@ -388,6 +389,7 @@
         "🏞️",
         "🏞️",
         "🏞️",
+        "🌊",
         "🏞️",
         "🏞️",
         "🏞️",
@@ -402,11 +404,10 @@
         "🏞️",
         "🏞️",
         "🏞️",
-        "🏞️",
-        "🌊"
+        "🏞️"
       ],
       "columns": 6,
-      "oddIndex": 23,
+      "oddIndex": 8,
       "timerSec": 5,
       "revealSec": 2.8,
       "ttsAnswer": "The odd one out is the water wave emoji."
@@ -435,18 +436,31 @@
       "status": "complete",
       "stage": "Audio generated",
       "detail": "All episode voiceovers are ready.",
-      "updatedAt": "2026-11-27T03:47:52.154Z"
+      "updatedAt": "2026-11-30T05:18:50.356Z"
     },
     "video": {
-      "status": "running",
-      "stage": "Rendering full video",
-      "detail": "Both shorts are complete.",
-      "updatedAt": "2026-11-27T04:26:56.713Z"
+      "status": "complete",
+      "stage": "Video generated",
+      "detail": "Thumbnails, the short video, and the full video are ready.",
+      "updatedAt": "2026-11-30T06:12:53.908Z"
     }
   },
   "channelLogoThemed": "images/brand/quiz-kitz-logo-transparent-theme-0003.png",
-  "viewerChallengeDurationSec": 17.825000000000003,
+  "viewerChallengeDurationSec": 13.4,
   "subscribePromptDurationSec": 11.5,
   "ttsAudioExtension": "wav",
-  "ttsVoice": "bf_alice"
+  "ttsVoice": "bf_alice",
+  "viewerChallengeAnswerDurationSec": 3.4250000000000003,
+  "shortQuestionIndices": [
+    5,
+    10,
+    14,
+    17,
+    15,
+    19,
+    12,
+    13,
+    6,
+    18
+  ]
 }

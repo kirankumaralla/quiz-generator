@@ -424,7 +424,7 @@
       "revealSec": 2.8
     }
   ],
-  "reviewStatus": "updated",
+  "reviewStatus": "published",
   "production": {
     "thumbnails": {
       "status": "complete",
@@ -433,9 +433,9 @@
       "updatedAt": "2026-11-26T21:28:46.919Z"
     },
     "audio": {
-      "status": "complete",
-      "stage": "Audio generated",
-      "detail": "All episode voiceovers are ready.",
+      "status": "pending",
+      "stage": "Audio needs regeneration",
+      "detail": "Generate audio to include the viewer challenge and answer.",
       "updatedAt": "2026-11-27T00:19:18.642Z"
     },
     "video": {

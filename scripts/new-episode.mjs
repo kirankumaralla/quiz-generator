@@ -1,10 +1,11 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
-import OpenAI from 'openai';
 import { validateEpisode } from './episode-validation.mjs';
+import { createAiProviders } from './ai-providers.mjs';
+import { selectMusicTrack } from './music-track.mjs';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const { generateJson } = createAiProviders();
 const TOPICS_PATH = path.resolve('src/data/topics.json');
 const ADVANCED_CURRICULUM_AFTER_EPISODES = 30;
 const MAX_GENERATION_ATTEMPTS = 6;
@@ -35,19 +36,23 @@ function runNodeScript(scriptName, args, episodePath) {
 }
 
 function parseCommandLineArguments(args) {
-  const options = { topic: undefined, outputPath: 'src/data/episode.json', historyPath: 'src/data/question-history.json', draft: false };
+  const options = { topic: undefined, outputPath: 'src/data/episode.json', historyPath: 'src/data/question-history.json', draft: false, format: 'standard', visuals: undefined, noExistingContext: false };
 
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     if (arg === '--draft') {
       options.draft = true;
-    } else if (arg === '--output' || arg === '--history') {
+    } else if (arg === '--no-existing-context') {
+      options.noExistingContext = true;
+    } else if (arg === '--output' || arg === '--history' || arg === '--format' || arg === '--visuals') {
       const value = args[++i];
       if (!value || value.startsWith('--')) {
         throw new Error(`${arg} requires a file path.`);
       }
       if (arg === '--output') options.outputPath = value;
-      else options.historyPath = value;
+      else if (arg === '--history') options.historyPath = value;
+      else if (arg === '--format') options.format = value;
+      else options.visuals = value;
     } else if (arg.startsWith('--')) {
       throw new Error(`Unknown option "${arg}".`);
     } else if (!options.topic) {
@@ -57,6 +62,10 @@ function parseCommandLineArguments(args) {
     }
   }
 
+  if (!['standard', 'picture-guess'].includes(options.format)) throw new Error('Choose --format standard or picture-guess.');
+  options.visuals ??= options.format === 'picture-guess' ? 'image' : 'emoji';
+  if (!['emoji', 'image', 'mixed'].includes(options.visuals)) throw new Error('Choose --visuals emoji, image, or mixed.');
+  if (options.format === 'standard' && options.visuals !== 'emoji') throw new Error('--visuals image requires --format picture-guess.');
   options.outputPath = path.resolve(options.outputPath);
   options.historyPath = path.resolve(options.historyPath);
   return options;
@@ -149,11 +158,13 @@ function normalizeEpisode(parsed, topic, episodeNumber, musicTrack) {
     answerDelaySec: 0.5,
     brainBreak: parsed.brainBreak,
     viewerChallenge: parsed.viewerChallenge,
-    previousViewerChallenge: parsed.previousViewerChallenge,
     subscribePrompt: parsed.subscribePrompt,
     questions: parsed.questions.map((question, questionIndex) => {
       const mode = question.mode ?? question.type ?? (question.clue ? 'clue' : undefined);
-      const tier = question.tier ?? question.difficulty;
+      const rawTier = question.tier ?? question.difficulty;
+      const tier = cliOptions.format === 'picture-guess' && typeof rawTier === 'string'
+        ? rawTier.toUpperCase()
+        : rawTier;
       if (typeof question.timerSec !== 'number' || !Number.isFinite(question.timerSec)) {
         throw new Error(`Question ${questionIndex + 1} must have a finite numeric timerSec; found ${JSON.stringify(question.timerSec)}.`);
       }
@@ -163,6 +174,14 @@ function normalizeEpisode(parsed, topic, episodeNumber, musicTrack) {
         tier,
         timerSec: Math.max(question.timerSec, 4),
       };
+      if (cliOptions.format === 'picture-guess' && Array.isArray(normalized.clue) &&
+          normalized.clue.every((item) => typeof item === 'string')) {
+        normalized.clue = normalized.clue.join(' ');
+      }
+      if (cliOptions.format === 'picture-guess' &&
+          (cliOptions.visuals === 'image' || (cliOptions.visuals === 'mixed' && questionIndex % 2 === 1))) {
+        normalized.clueImage = `images/episodes/episode-${String(episodeNumber).padStart(4, '0')}-clue-${String(questionIndex + 1).padStart(2, '0')}.png`;
+      }
       delete normalized.type;
       delete normalized.difficulty;
 
@@ -173,6 +192,12 @@ function normalizeEpisode(parsed, topic, episodeNumber, musicTrack) {
       return normalized;
     }),
   };
+
+  if (cliOptions.format === 'picture-guess') {
+    episode.format = 'picture-guess';
+    episode.clueVisuals = cliOptions.visuals;
+    return episode;
+  }
 
   const modeSchedule = buildQuestionModeSchedule(episodeNumber);
   const tierOrder = ['EASY', 'MEDIUM', 'HARD', 'IMPOSSIBLE'];
@@ -198,24 +223,6 @@ function normalizeEpisode(parsed, topic, episodeNumber, musicTrack) {
 
   episode.questions = rotatedQuestions;
   return episode;
-}
-
-async function selectMusicTrack(previousTrack) {
-  const musicDir = path.resolve('public/audio/bg-music');
-  const availableFiles = new Set(await fs.readdir(musicDir));
-  const trackFiles = [
-    availableFiles.has('bg-music1.mp3') ? 'bg-music1.mp3' : 'bg-music.mp3',
-    availableFiles.has('bg-music2.mp3') ? 'bg-music2.mp3' : 'bg-music.mp3',
-    availableFiles.has('bg-music3.mp3') ? 'bg-music3.mp3' : 'bg-music.mp3',
-    availableFiles.has('bg-music4.mp3') ? 'bg-music4.mp3' : 'bg-music.mp3',
-  ].filter((fileName) => availableFiles.has(fileName));
-  if (!trackFiles.length) throw new Error(`No background music tracks 1-4 found in ${musicDir}.`);
-
-  const alternatives = trackFiles.length > 1
-    ? trackFiles.filter((fileName) => `audio/${fileName}` !== previousTrack)
-    : trackFiles;
-  const selectedFile = alternatives[Math.floor(Math.random() * alternatives.length)];
-  return `audio/bg-music/${selectedFile}`;
 }
 
 async function readJson(filePath, fallback) {
@@ -260,7 +267,18 @@ async function selectTopic(requestedTopic, topics, history) {
 }
 
 async function generateEpisode() {
-  const systemPrompt = await fs.readFile(path.resolve('scripts/system-prompt.txt'), 'utf-8');
+  let systemPrompt = await fs.readFile(path.resolve('scripts/system-prompt.txt'), 'utf-8');
+  const pictureGuess = cliOptions.format === 'picture-guess';
+  if (pictureGuess) {
+    systemPrompt = `Create a family-friendly picture-guessing quiz. Return only a JSON object with episodeTitle, subtitle, questions, brainBreak, viewerChallenge, and subscribePrompt.
+Generate exactly 30 different questions ordered as follows: 1-8 EASY (timerSec 4, revealSec 2); 9-16 MEDIUM (4.5, 2.2); 17-23 HARD (5, 2.5); 24-30 IMPOSSIBLE (5, 2.8).
+Each question must have mode "clue", tier, a short prompt asking viewers to guess, clue containing 1-4 emojis, answer, ttsAnswer that says the full answer, timerSec, revealSec, and clueImagePrompt describing the same clues as generic objects, not logos, text, or copyrighted characters.
+Do not reveal the answer in the prompt or image description. Make every clue fair, clear, recognizable, and relevant to the requested topic.
+All 30 answers must be different. Never include alcoholic drinks, drugs, violence, or scary content. Keep the question prompt short and do not include emojis in it.
+For titles or characters, use recognizable clues that genuinely match the work or name. Do not invent associations, use unrelated symbols, or mistake one animal or character for another. Add a short non-spoiler hint to the prompt when needed to distinguish similar answers. If unsure, choose another answer.
+brainBreak must have title, durationSec 60, exactly four short, uncontroversial factual facts, challengeQuestion, challengeAnswer, and ttsText. Avoid specific historical firsts or production statistics unless certain.
+viewerChallenge must be a difficult, fair, child-friendly multi-step logic or number puzzle with clear rules and exactly one verifiable solution. Provide the solution and a short explanation in its answer. The question appears before the quiz and the answer after it. Include an engaging subscribePrompt without promising a next-episode answer.`;
+  }
   const topics = await readJson(TOPICS_PATH, []);
   const history = await readJson(HISTORY_PATH, { topics: {} });
   const previousEpisode = await readJson(EPISODE_PATH, {});
@@ -281,7 +299,7 @@ async function generateEpisode() {
     totalEpisodes < ADVANCED_CURRICULUM_AFTER_EPISODES
       ? 'ELEMENTARY (grades 2-4)'
       : 'ADVANCED';
-  console.log(`🧠 Generating 20-question episode for niche: "${topic}" [${phase}]...`);
+  console.log(`🧠 Generating ${pictureGuess ? 30 : 20}-question episode for niche: "${topic}" [${phase}]...`);
   const curriculumInstruction =
     totalEpisodes < ADVANCED_CURRICULUM_AFTER_EPISODES
       ? 'Keep the facts and clues especially clear for grades 2-4: use simple vocabulary, foundational concepts, and familiar examples.'
@@ -294,13 +312,6 @@ async function generateEpisode() {
       return `${tier}: ${modes.join(', ')}`;
     })
     .join('; ');
-  const previousChallengeInstruction = history.previousViewerChallenge
-    ? `Reveal the previous episode's viewer challenge answer at the end:
-Previous question: ${history.previousViewerChallenge.question}
-Previous answer: ${history.previousViewerChallenge.answer}
-Set "previousViewerChallenge" to an object with "question" and "answer".`
-    : 'Set "previousViewerChallenge" to null because this is the first episode with the feature.';
-
   const state = history.topics[topic] ?? {
     episodeCount: 0,
     questions: [],
@@ -308,20 +319,27 @@ Set "previousViewerChallenge" to an object with "question" and "answer".`
   delete state.episodeTarget;
   history.topics[topic] = state;
 
-  const oldQuestions = state.questions.join('\n- ');
+  const oldQuestions = cliOptions.noExistingContext
+    ? state.questions.map((signature) => signature.split('|').at(-1)).join('\n- ')
+    : state.questions.join('\n- ');
   let parsed;
   let candidate;
   let uniqueQuestions;
   let validationFeedback = '';
   let repairCandidate;
-  const initialPrompt = `Channel Name: "${CHANNEL_NAME.toUpperCase()}". Generate episode ${episodeNumber}: a 20-question episode focused ONLY on: ${topic}.
+  let replacementCandidate;
+  const questionCount = pictureGuess ? 30 : 20;
+  const topicInstruction = pictureGuess && ['World Cuisines', 'Food Science', 'Fast Food', 'Breakfast Foods'].includes(topic)
+    ? 'Each answer must be the name of a specific food or dish, not the name of a country or cuisine.'
+    : '';
+  const initialPrompt = `Channel Name: "${CHANNEL_NAME.toUpperCase()}". Generate episode ${episodeNumber}: a ${questionCount}-question episode focused ONLY on: ${topic}.
 ${curriculumInstruction}
-${previousChallengeInstruction}
-At the end, add a challenging but fair "viewerChallenge" that makes viewers want to solve it and return for the next episode's answer reveal. Prefer a multi-step math trick, number puzzle, or logic riddle over an easy fact question. State all rules clearly and provide one verifiable "answer". Keep it child-appropriate, use 1-2 short sentences, and DO NOT reveal the answer in this episode.
-Make "subscribePrompt" an exciting child-friendly hook that asks viewers to like and subscribe, turn on notifications, and return for the next episode to learn the answer and next challenge.
-Follow this exact mode sequence within each difficulty tier: ${modeScheduleInstruction}. This creates 6-7 questions of each mode across the episode. Do not change the mode sequence.
+${topicInstruction}
+Add a very challenging but fair "viewerChallenge" to be asked before the quiz and answered after it. Use a multi-step number puzzle or logic riddle requiring several deductions. State all rules clearly in child-friendly language, verify there is exactly one solution, and put that solution and a concise explanation in "answer". Do not put the answer in the question.
+Make "subscribePrompt" a child-friendly invitation to like and subscribe, without promising the challenge answer in the next episode.
+${pictureGuess ? 'All questions must use clue mode and visual emoji puzzles. The clues must be solvable, age-appropriate, and not give away the answer in the question text.' : `Follow this exact mode sequence within each difficulty tier: ${modeScheduleInstruction}. This creates 6-7 questions of each mode across the episode. Do not change the mode sequence.`}
 For every question, use numeric timerSec and revealSec values exactly as listed in the system rules. Check each answer, correctIndex, ttsAnswer, clue pattern, grid, columns, and oddIndex for consistency before returning the JSON.
-For clue questions about arithmetic, spell out the answer as a word and make a real no-vowel clue; never put the bare numeric answer in the clue.
+${pictureGuess ? 'For image clues describe generic visual objects, not copyrighted characters or logos. The image descriptions must not contain the answer as visible text.' : 'For clue questions about arithmetic, spell out the answer as a word and make a real no-vowel clue; never put the bare numeric answer in the clue.'}
 
 DO NOT repeat any of these previous prompts or answers:
 - ${oldQuestions || 'None'}
@@ -338,54 +356,75 @@ Validation issues:
 Candidate JSON:
 ${JSON.stringify(repairCandidate)}`
       : initialPrompt;
-    const response = await openai.chat.completions.create({
-      model: 'gpt-4o',
-      response_format: { type: 'json_object' },
-      temperature: attempt === 1 ? 0.4 : 0.2,
-      messages: [
-        { role: 'system', content: systemPrompt },
-        { role: 'user', content: userPrompt },
-      ],
-    });
-
     try {
-      candidate = JSON.parse(response.choices[0].message.content);
+      if (replacementCandidate) {
+        candidate = replacementCandidate;
+        replacementCandidate = null;
+      } else {
+        candidate = await generateJson({
+          model: 'gpt-4o',
+          temperature: attempt === 1 ? 0.4 : 0.2,
+          validate: attempt === MAX_GENERATION_ATTEMPTS ? (result) => {
+            if (!Array.isArray(result.questions) || result.questions.length !== questionCount ||
+                !Array.isArray(result.brainBreak?.facts) || result.brainBreak.facts.length !== 4 ||
+                !result.viewerChallenge?.question || !result.viewerChallenge?.answer || !result.subscribePrompt) {
+              throw new Error('Generated episode has an invalid structure.');
+            }
+            validateEpisode(normalizeEpisode(result, topic, episodeNumber, musicTrack), { allowAnswerReview: cliOptions.draft });
+          } : undefined,
+          messages: [
+            { role: 'system', content: systemPrompt },
+            { role: 'user', content: userPrompt },
+          ],
+        });
+      }
       parsed = candidate;
-      if (!Array.isArray(parsed.questions) || parsed.questions.length !== 20) {
-        throw new Error('Generated episode does not contain exactly 20 questions.');
+      if (!Array.isArray(parsed.questions) || parsed.questions.length !== questionCount) {
+        throw new Error(`Generated episode does not contain exactly ${questionCount} questions.`);
       }
       if (!parsed.brainBreak?.facts || parsed.brainBreak.facts.length !== 4) {
         throw new Error('Generated episode is missing a 4-fact brain break.');
       }
-      if (!parsed.viewerChallenge?.question || !parsed.subscribePrompt) {
+      if (!parsed.viewerChallenge?.question || !parsed.viewerChallenge?.answer || !parsed.subscribePrompt) {
         throw new Error('Generated episode is missing the viewer challenge or subscribe prompt.');
       }
       parsed = normalizeEpisode(parsed, topic, episodeNumber, musicTrack);
       uniqueQuestions = parsed.questions.map(questionSignature);
       validateEpisode(parsed, { allowAnswerReview: cliOptions.draft });
+      if (pictureGuess && parsed.questions.some((question) =>
+        /\b(beer|wine|alcohol|liquor|whiskey|vodka|cigarette|drugs)\b/i.test(
+          [question.prompt, question.clueImagePrompt, question.answer].join(' '),
+        ) || /🍺|🍷|🍸|🍹|🥂|🍾/.test(question.clue)
+      )) throw new Error('Remove alcohol, tobacco, and drugs from the picture clues.');
     } catch (error) {
+      if (error instanceof AggregateError || error.cause) throw error;
       console.log(`♻️  Invalid question data detected; retrying (${attempt}/${MAX_GENERATION_ATTEMPTS})...`);
       const errorMessage = error.message ?? String(error);
       console.log(errorMessage);
       validationFeedback = errorMessage.replace(/^Episode validation failed:\s*/, '').replace(/\n- /g, '\n');
-      if (candidate && typeof candidate === 'object') {
+      if (candidate && typeof candidate === 'object' &&
+          Array.isArray(candidate.questions) && candidate.questions.length === questionCount) {
         repairCandidate = candidate;
+      } else {
+        repairCandidate = undefined;
       }
       parsed = null;
       continue;
     }
 
-    const oldSignatures = new Set(state.questions);
+    const oldSignatures = new Set(pictureGuess
+      ? state.questions.map((signature) => signature.split('|').at(-1))
+      : state.questions);
     const seen = new Map();
     const duplicateIndexes = new Set();
     uniqueQuestions.forEach((signature, index) => {
-      if (oldSignatures.has(signature)) {
+      const key = pictureGuess ? normalizeText(parsed.questions[index].answer) : signature;
+      if (oldSignatures.has(key)) {
         duplicateIndexes.add(index);
-      } else if (seen.has(signature)) {
+      } else if (seen.has(key)) {
         duplicateIndexes.add(index);
-        duplicateIndexes.add(seen.get(signature));
       } else {
-        seen.set(signature, index);
+        seen.set(key, index);
       }
     });
     if (!duplicateIndexes.size) break;
@@ -397,12 +436,69 @@ ${JSON.stringify(repairCandidate)}`
 
     const duplicateQuestions = [...duplicateIndexes].sort((a, b) => a - b).map((index) => index + 1);
     console.log(`♻️  Repeated questions detected; retrying (${attempt}/${MAX_GENERATION_ATTEMPTS})...`);
-    validationFeedback = `Questions ${duplicateQuestions.join(', ')} repeat an existing question by prompt and answer. Replace only the repeated questions with unique questions.`;
+    validationFeedback = `Questions ${duplicateQuestions.join(', ')} repeat ${pictureGuess ? 'an answer' : 'an existing question by prompt and answer'}. Replace only the repeated questions with unique questions and answers. Previously used answers to avoid:\n- ${oldQuestions || 'None'}`;
+    if (pictureGuess && attempt < MAX_GENERATION_ATTEMPTS) {
+      const indexes = [...duplicateIndexes].sort((a, b) => a - b);
+      const replacementData = await generateJson({
+        model: 'gpt-4o',
+        temperature: 0.4,
+        validate: (result) => {
+          if (!Array.isArray(result.questions) || result.questions.length !== indexes.length) {
+            throw new Error('Replacement generation returned an incorrect number of questions.');
+          }
+        },
+        messages: [
+          { role: 'system', content: 'Return JSON with a questions array containing only the requested replacement questions. Each must include mode, tier, prompt, clue (emoji string), answer, ttsAnswer, timerSec, revealSec, and clueImagePrompt. Use safe, original, generic image clues without text or character likenesses.' },
+          { role: 'user', content: `Topic: ${topic}. Replace ${indexes.length} questions in the same order with new, accurate, child-friendly picture clues. Each answer must be different from all these: ${[...oldSignatures, ...parsed.questions.map((q) => normalizeText(q.answer))].join(', ')}. Preserve the tier and timing for each replacement: ${JSON.stringify(indexes.map((index) => ({ tier: parsed.questions[index].tier, timerSec: parsed.questions[index].timerSec, revealSec: parsed.questions[index].revealSec })))}. ${topicInstruction}` },
+        ],
+      });
+      if (!Array.isArray(replacementData.questions) || replacementData.questions.length !== indexes.length) {
+        throw new Error('Replacement generation returned an incorrect number of questions.');
+      }
+      replacementCandidate = structuredClone(parsed);
+      indexes.forEach((index, replacementIndex) => {
+        const original = replacementCandidate.questions[index];
+        replacementCandidate.questions[index] = {
+          ...replacementData.questions[replacementIndex],
+          mode: 'clue',
+          tier: original.tier,
+          timerSec: original.timerSec,
+          revealSec: original.revealSec,
+        };
+      });
+      continue;
+    }
     repairCandidate = parsed;
     parsed = null;
   }
 
-  if (!parsed) throw new Error(`Could not generate 20 unique questions after ${MAX_GENERATION_ATTEMPTS} attempts.`);
+  if (!parsed) throw new Error(`Could not generate ${questionCount} unique questions after ${MAX_GENERATION_ATTEMPTS} attempts.`);
+
+  if (pictureGuess && !cliOptions.draft) {
+    const reviewResult = await generateJson({
+      model: 'gpt-4o',
+      temperature: 0,
+      validate: (result) => {
+        if (!Array.isArray(result.issues) || result.issues.some((issue) => typeof issue !== 'string')) {
+          throw new Error('Picture-guess review returned an invalid issues list.');
+        }
+      },
+      messages: [
+        {
+          role: 'system',
+          content: 'Review a children\'s picture quiz critically. Return JSON {"issues": ["..."]}. Flag wrong or unrelated emoji, image descriptions inconsistent with the emoji, vague clues unlikely to identify the stated answer, repeated answers, inappropriate content, and questionable factual claims. Identify question numbers and concrete corrections. Return an empty issues array only if all 30 questions and facts are accurate and clear.',
+        },
+        { role: 'user', content: JSON.stringify({ topic, questions: parsed.questions, brainBreak: parsed.brainBreak }) },
+      ],
+    });
+    if (!Array.isArray(reviewResult.issues) || reviewResult.issues.some((issue) => typeof issue !== 'string')) {
+      throw new Error('Picture-guess review returned an invalid issues list.');
+    }
+    parsed.pictureReviewIssues = reviewResult.issues;
+    if (reviewResult.issues.length) {
+      console.warn(`Picture-guess review flagged ${reviewResult.issues.length} issue(s); review the episode before production.`);
+    }
+  }
 
   const outPath = EPISODE_PATH;
   await fs.mkdir(path.dirname(outPath), { recursive: true });
@@ -410,6 +506,9 @@ ${JSON.stringify(repairCandidate)}`
 
   if (!cliOptions.draft && outPath === path.resolve('src/data/episode.json')) {
     console.log('🖼️  Preparing episode artwork and thumbnails...');
+    if (pictureGuess && cliOptions.visuals !== 'emoji') {
+      await runNodeScript('generate-clue-images.mjs', [], outPath);
+    }
     await runNodeScript('generate-topic-image.mjs', [], outPath);
     await runNodeScript('generate-channel-logo.mjs', ['--optional'], outPath);
     await runNodeScript('generate-themed-channel-logo.mjs', [], outPath);

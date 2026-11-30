@@ -29,6 +29,7 @@ export interface ClueQuestion extends BaseQuestion {
   mode?: 'clue';
   clue: string;
   answer: string;
+  clueImage?: string;
 }
 
 export interface MultipleChoiceQuestion extends BaseQuestion {
@@ -58,6 +59,7 @@ const OPTION_LABELS = ['A', 'B', 'C', 'D'];
 export const QuizCard: React.FC<{
   item: QuestionItem;
   index: number;
+  audioIndex?: number;
   total: number;
   episodeAudioPath: string;
   episodeNumber: number;
@@ -66,9 +68,11 @@ export const QuizCard: React.FC<{
   topicImage: string;
   audioExtension: 'mp3' | 'wav';
   answerDelaySec: number;
+  christmasSpecial?: boolean;
 }> = ({
   item,
   index,
+  audioIndex = index,
   total,
   episodeAudioPath,
   episodeNumber,
@@ -77,6 +81,7 @@ export const QuizCard: React.FC<{
   topicImage,
   audioExtension,
   answerDelaySec,
+  christmasSpecial = false,
 }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
@@ -84,7 +89,7 @@ export const QuizCard: React.FC<{
   const contentScale = getContentScale(width, height);
   const theme = getEpisodeTheme(episodeNumber);
   const isFlagEpisode = topic.toLowerCase() === 'national flags';
-  const layout = (episodeNumber - 1) % 3;
+  const layout = christmasSpecial ? 0 : (episodeNumber - 1) % 3;
 
   const timerFrames = Math.round(item.timerSec * fps);
   const answerStartFrame = timerFrames + Math.round(answerDelaySec * fps);
@@ -107,8 +112,8 @@ export const QuizCard: React.FC<{
 
   const barWidth = interpolate(frame, [0, timerFrames], [100, 0], { extrapolateRight: 'clamp' });
 
-  const promptAudio = staticFile(`${episodeAudioPath}/q-${index}-prompt.${audioExtension}`);
-  const answerAudio = staticFile(`${episodeAudioPath}/q-${index}-answer.${audioExtension}`);
+  const promptAudio = staticFile(`${episodeAudioPath}/q-${audioIndex}-prompt.${audioExtension}`);
+  const answerAudio = staticFile(`${episodeAudioPath}/q-${audioIndex}-answer.${audioExtension}`);
 
   return (
     <AbsoluteFill
@@ -129,7 +134,6 @@ export const QuizCard: React.FC<{
       />
       <div className="absolute inset-0" style={{ backgroundColor: theme.overlay }} />
       <ChannelLogo src={channelLogo} size="large" />
-
       <div
         style={{ transform: `scale(${contentScale})` }}
         className={`w-full flex items-center ${
@@ -164,8 +168,8 @@ export const QuizCard: React.FC<{
         <div
           style={{
             transform: `scale(${cardScale})`,
-            backgroundColor: theme.panel,
-            borderColor: theme.border,
+            backgroundColor: christmasSpecial ? 'rgba(10, 31, 44, 0.94)' : theme.panel,
+            borderColor: christmasSpecial ? 'rgba(250, 204, 21, 0.7)' : theme.border,
           }}
           className={`w-full ${
             layout === 1 ? 'max-w-5xl 2xl:max-w-7xl mt-10 lg:mt-16' : 'max-w-4xl 2xl:max-w-6xl'
@@ -179,9 +183,13 @@ export const QuizCard: React.FC<{
         {(!item.mode || item.mode === 'clue') && (
           <div className="py-8 lg:py-12 w-full">
             {!isRevealed ? (
-              <div style={{ color: theme.accent }} className="text-6xl lg:text-8xl font-extrabold tracking-widest break-words">
-                {item.clue}
-              </div>
+              item.clueImage ? (
+                <Img src={staticFile(item.clueImage)} className="mx-auto max-w-full object-contain" style={{ maxHeight: isVertical ? 440 : 300 }} />
+              ) : (
+                <div style={{ color: theme.accent }} className="text-6xl lg:text-8xl font-extrabold tracking-widest break-words">
+                  {item.clue}
+                </div>
+              )
             ) : (
               <div
                 style={{ transform: `scale(${0.85 + 0.15 * revealPop})` }}
@@ -213,7 +221,7 @@ export const QuizCard: React.FC<{
                       ? 'bg-emerald-500/25 border-emerald-400 shadow-[0_0_30px_rgba(52,211,153,0.4)]'
                       : isDimmed
                       ? 'bg-white/[0.02] border-white/5 opacity-40'
-                      : 'bg-white/10 border-white/15'
+                      : christmasSpecial ? 'bg-red-900/50 border-red-300/40' : 'bg-white/10 border-white/15'
                   }`}
                 >
                   <span
@@ -286,7 +294,7 @@ export const QuizCard: React.FC<{
                 ? 'from-emerald-400 to-emerald-500'
                 : isUrgent
                 ? 'from-rose-500 to-amber-400 shadow-[0_0_20px_rgba(244,63,94,0.8)]'
-                : TIER_COLORS[item.tier]
+                : christmasSpecial ? 'from-red-500 to-amber-400' : TIER_COLORS[item.tier]
             }`}
           />
         </div>

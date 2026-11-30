@@ -110,14 +110,21 @@ export const ThumbnailCard: React.FC<{
       >
         <span
           className={`absolute ${
-            layout === 2 ? 'top-2' : '-top-5'
+            layout === 2 ? 'top-2' : '-top-5 left-5'
           } px-6 py-1.5 rounded-full bg-amber-400 text-slate-950 font-black tracking-wide shadow-lg`}
           style={{ fontSize: isShort ? 18 : 24 }}
         >
           CAN YOU SOLVE THIS?
         </span>
 
-        {hookChoices ? (
+        {featuredQuestion.mode === 'clue' && featuredQuestion.clueImage ? (
+          <>
+            <div className="font-black text-white text-center leading-tight mb-4" style={{ fontSize: hookPromptFontSize }}>
+              {hookPrompt}
+            </div>
+            <Img src={staticFile(featuredQuestion.clueImage)} className="max-w-full object-contain" style={{ maxHeight: isShort ? 600 : 270 }} />
+          </>
+        ) : hookChoices ? (
           <>
             <div
               className="font-black text-white text-center leading-tight mb-5 max-w-full"

@@ -24,6 +24,7 @@ export interface BrainBreakData {
   ttsIntroDurationSec?: number;
   ttsSegmentDurationsSec?: number[];
   ttsChallengeDurationSec?: number;
+  ttsChallengeAnswerDurationSec?: number;
   ttsResumeDurationSec?: number;
   visuals?: string[];
 }
@@ -60,11 +61,19 @@ export const BrainBreak: React.FC<{
     1,
     Math.round((data.ttsChallengeDurationSec ?? defaultSegmentDuration) * fps),
   );
-  const resumeStartFrame = challengeStartFrame + challengeFrames;
+  const answerRevealDelayFrames = 2 * fps;
+  const answerRevealFrame = challengeStartFrame + challengeFrames + answerRevealDelayFrames;
+  const challengeAnswerDurationFrames = Math.max(
+    1,
+    Math.round((data.ttsChallengeAnswerDurationSec ?? 2) * fps),
+  );
+  const challengeSectionFrames = challengeFrames + challengeAnswerDurationFrames;
+  const resumeStartFrame = challengeStartFrame + challengeSectionFrames;
   const factIndex = Math.max(0, factStarts.findIndex(
     (start, index) => frame >= start && frame < start + factFrames[index],
   ));
   const showingChallenge = frame >= challengeStartFrame;
+  const showingChallengeAnswer = frame >= answerRevealFrame;
   const screenStart = showingChallenge ? challengeStartFrame : factStarts[factIndex];
   const pop = spring({ frame: frame - screenStart, fps, config: { damping: 14 } });
   const visual = data.visuals?.[Math.min(factIndex, data.facts.length - 1)];
@@ -101,9 +110,20 @@ export const BrainBreak: React.FC<{
                 BRAIN BREAK CHALLENGE
               </span>
               <h2 className="text-5xl lg:text-7xl font-black mb-8">{data.challengeQuestion}</h2>
-              <p className="text-2xl lg:text-4xl text-emerald-300 font-bold">
-                Answer: {data.challengeAnswer}
-              </p>
+              {showingChallengeAnswer && (
+                <p
+                  style={{
+                    transform: `scale(${spring({
+                      frame: frame - answerRevealFrame,
+                      fps,
+                      config: { damping: 12, stiffness: 180 },
+                    })})`,
+                  }}
+                  className="text-2xl lg:text-4xl text-emerald-300 font-bold"
+                >
+                  Answer: {data.challengeAnswer}
+                </p>
+              )}
             </div>
           ) : (
             <div className="max-w-5xl">
@@ -138,6 +158,12 @@ export const BrainBreak: React.FC<{
       <Sequence from={challengeStartFrame} durationInFrames={challengeFrames}>
         <Audio
           src={staticFile(`${episodeAudioPath}/brain-break-challenge.${audioExtension}`)}
+          volume={1.45}
+        />
+      </Sequence>
+      <Sequence from={answerRevealFrame} durationInFrames={challengeAnswerDurationFrames}>
+        <Audio
+          src={staticFile(`${episodeAudioPath}/brain-break-challenge-answer.${audioExtension}`)}
           volume={1.45}
         />
       </Sequence>

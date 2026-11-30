@@ -2,6 +2,7 @@ import fs from 'node:fs/promises';
 import http from 'node:http';
 import path from 'node:path';
 import { spawn } from 'node:child_process';
+import { createInterface } from 'node:readline';
 import { fileURLToPath } from 'node:url';
 import { validateEpisode } from './episode-validation.mjs';
 import { DEFAULT_VIDEO_RESOLUTION, isVideoResolution } from './render-resolution.mjs';
@@ -12,7 +13,7 @@ const ARCHIVE_DIRECTORY = path.join(ROOT, 'src', 'data', 'episodes');
 const PAGE_PATH = path.join(ROOT, 'public', 'episode-review.html');
 const PORT = Number(process.env.REVIEW_PORT ?? 4173);
 const MAX_BODY_BYTES = 2 * 1024 * 1024;
-const reviewStatuses = new Set(['generated', 'updated']);
+const reviewStatuses = new Set(['generated', 'updated', 'published']);
 let runningJob = null;
 const jobQueue = [];
 let currentEpisodeBackup = null;
@@ -73,10 +74,11 @@ function getExpectedAudioFiles(episode, extension) {
       'brain-break-intro',
       ...episode.brainBreak.facts.map((_, index) => `brain-break-${index}`),
       'brain-break-challenge',
+      'brain-break-challenge-answer',
       'quiz-resume',
     );
   }
-  if (episode.viewerChallenge?.question) files.push('viewer-challenge');
+  if (episode.viewerChallenge?.question) files.push('viewer-challenge', 'viewer-challenge-answer');
   if (episode.subscribePrompt) files.push('subscribe-prompt');
   return files.map((file) => file.endsWith(`.${extension}`) ? file : `${file}.${extension}`);
 }
@@ -101,6 +103,11 @@ function getPublicAssetPath(assetPath) {
 }
 
 async function hasCompleteEpisodeAudio(episode, episodeNumber) {
+  if (episode.viewerChallenge &&
+      (!Number.isFinite(episode.viewerChallengeDurationSec) || episode.viewerChallengeDurationSec <= 0 ||
+       !Number.isFinite(episode.viewerChallengeAnswerDurationSec) || episode.viewerChallengeAnswerDurationSec <= 0)) {
+    return false;
+  }
   const audioDirectory = path.join(
     ROOT,
     'public',
@@ -126,17 +133,13 @@ async function getProductionStatus(episode, filePath, id) {
   const audioComplete = await hasCompleteEpisodeAudio(episode, episodeNumber);
   const outputDirectory = path.join(ROOT, 'out', episodeName);
   const thumbnailExists = await fileExists(path.join(outputDirectory, 'thumbnail.png'));
-  const shortThumbnailExists = await Promise.all([
-    fileExists(path.join(outputDirectory, 'short-thumbnail-part-1.png')),
-    fileExists(path.join(outputDirectory, 'short-thumbnail-part-2.png')),
-  ]);
-  const thumbnailsComplete = thumbnailExists && shortThumbnailExists.every(Boolean);
+  const shortThumbnailExists = await fileExists(path.join(outputDirectory, 'short-thumbnail.png'));
+  const thumbnailsComplete = thumbnailExists && shortThumbnailExists;
   const videoFilesExist = await Promise.all(
     ['720p', '1080p', '1440p', '4k'].map((resolution) =>
       Promise.all([
         fileExists(path.join(outputDirectory, `final-${resolution}.mp4`)),
-        fileExists(path.join(outputDirectory, `final-short-part-1-${resolution}.mp4`)),
-        fileExists(path.join(outputDirectory, `final-short-part-2-${resolution}.mp4`)),
+        fileExists(path.join(outputDirectory, `final-short-${resolution}.mp4`)),
       ]),
     ),
   );
@@ -173,9 +176,15 @@ async function getProductionStatus(episode, filePath, id) {
       task.detail = taskName === 'audio'
         ? 'All episode voiceovers are ready.'
         : taskName === 'thumbnails'
-          ? 'Landscape thumbnail and both vertical short thumbnails are ready.'
-          : 'Thumbnail, both shorts, and the full video are ready.';
+          ? 'Landscape and vertical short thumbnails are ready.'
+          : 'Thumbnails, the short video, and the full video are ready.';
       task.updatedAt = new Date().toISOString();
+      episode.production = { ...episode.production, [taskName]: task };
+      changed = true;
+    } else if (taskName === 'audio' && !audioComplete && task.status === 'complete') {
+      task.status = 'pending';
+      task.stage = 'Audio needs regeneration';
+      task.detail = 'Generate audio to include the viewer challenge and answer.';
       episode.production = { ...episode.production, [taskName]: task };
       changed = true;
     } else if (['running', 'queued'].includes(task.status)) {
@@ -235,31 +244,19 @@ function runCommand(scriptPath, args, env, onOutput, nodeOptions = []) {
       env,
       windowsHide: true,
     });
-    let pending = '';
     const outputTail = [];
-    const readOutput = (chunk) => {
-      pending += chunk.toString();
-      const lines = pending.split(/[\r\n]+/);
-      pending = lines.pop() ?? '';
-      for (const line of lines) {
-        const cleaned = line.replace(/\u001b\[[0-9;]*m/g, '').trim();
-        if (cleaned) {
-          outputTail.push(cleaned);
-          if (outputTail.length > 12) outputTail.shift();
-          onOutput(cleaned);
-        }
+    const readOutput = (line) => {
+      const cleaned = line.replace(/\u001b\[[0-9;]*m/g, '').trim();
+      if (cleaned) {
+        outputTail.push(cleaned);
+        if (outputTail.length > 12) outputTail.shift();
+        onOutput(cleaned);
       }
     };
-    child.stdout.on('data', readOutput);
-    child.stderr.on('data', readOutput);
+    createInterface({ input: child.stdout }).on('line', readOutput);
+    createInterface({ input: child.stderr }).on('line', readOutput);
     child.on('error', reject);
     child.on('close', (code) => {
-      const lastLine = pending.replace(/\u001b\[[0-9;]*m/g, '').trim();
-      if (lastLine) {
-        outputTail.push(lastLine);
-        if (outputTail.length > 12) outputTail.shift();
-        onOutput(lastLine);
-      }
       if (code === 0) resolve();
       else reject(new Error(`${path.basename(scriptPath)} exited with code ${code}.\n${outputTail.join('\n')}`));
     });
@@ -268,19 +265,31 @@ function runCommand(scriptPath, args, env, onOutput, nodeOptions = []) {
 
 function reportJobOutput(episodeId, taskName, detail) {
   if (runningJob?.episodeId !== episodeId) return;
+  const progress = taskName === 'video' &&
+    detail.match(/^RENDER_PROGRESS (rendering|encoding) (\d+) (\d+)$/);
+  if (progress) {
+    const completed = Number(progress[2]);
+    const total = Number(progress[3]);
+    if (total > 0 && completed <= total) {
+      runningJob = {
+        ...runningJob,
+        video: {
+          ...runningJob.video,
+          progress: { phase: progress[1], completed, total, percent: Math.floor(completed * 100 / total) },
+        },
+      };
+    }
+    return;
+  }
   const task = { ...runningJob[taskName], detail };
   if (taskName === 'questions' && /Preparing episode artwork and thumbnails/i.test(detail)) {
     task.stage = 'Preparing episode thumbnails';
   } else if (taskName === 'questions' && /Rendering episode.*QuizThumbnail/i.test(detail)) {
     task.stage = 'Rendering episode thumbnail';
-  } else if (taskName === 'questions' && /Rendering episode.*QuizShortThumbnailPart1/i.test(detail)) {
-    task.stage = 'Rendering short thumbnail 1 of 2';
-  } else if (taskName === 'questions' && /Rendering episode.*QuizShortThumbnailPart2/i.test(detail)) {
-    task.stage = 'Rendering short thumbnail 2 of 2';
-  } else if (taskName === 'video' && /final-short-part-2|QuizBlitzShortPart2/i.test(detail)) {
-    task.stage = 'Rendering short video 2 of 2';
-  } else if (taskName === 'video' && /final-short-part-1|QuizBlitzShortPart1/i.test(detail)) {
-    task.stage = 'Rendering short video 1 of 2';
+  } else if (taskName === 'questions' && /Rendering episode.*QuizShortThumbnail/i.test(detail)) {
+    task.stage = 'Rendering short thumbnail';
+  } else if (taskName === 'video' && /final-short|QuizBlitzShort/i.test(detail)) {
+    task.stage = 'Rendering short video';
   }
   runningJob = { ...runningJob, [taskName]: task };
 }
@@ -296,7 +305,9 @@ async function runEpisodeJob(job) {
       });
       await runCommand(
         path.join(ROOT, 'scripts', 'new-episode.mjs'),
-        [],
+        job.format === 'picture-guess'
+          ? [job.topic, '--format', 'picture-guess', '--visuals', job.visuals]
+          : [],
         env,
         (detail) => reportJobOutput(file.id, 'questions', detail),
         ['--env-file=.env'],
@@ -343,6 +354,18 @@ async function runEpisodeJob(job) {
         originalCurrentEpisode = await fs.readFile(currentEpisodePath);
         currentEpisodeBackup = originalCurrentEpisode;
         await fs.writeFile(currentEpisodePath, `${JSON.stringify(episode, null, 2)}\n`, 'utf8');
+      }
+      if (episode.format === 'picture-guess' && episode.clueVisuals !== 'emoji') {
+        await setTaskStatus(file.path, file.id, taskName, {
+          status: 'running', stage: 'Preparing picture clues', detail: 'Generating or reusing the original clue images.',
+        });
+        await runCommand(
+          path.join(ROOT, 'scripts', 'generate-clue-images.mjs'),
+          [],
+          env,
+          (detail) => reportJobOutput(file.id, taskName, detail),
+          ['--env-file=.env'],
+        );
       }
       if (taskName === 'thumbnails') {
         await setTaskStatus(file.path, file.id, 'thumbnails', {
@@ -399,7 +422,7 @@ async function runEpisodeJob(job) {
         await setTaskStatus(file.path, file.id, 'thumbnails', {
           status: 'running',
           stage: 'Rendering full and Short thumbnails',
-          detail: 'Rendering the full episode thumbnail and both vertical Short thumbnails.',
+          detail: 'Rendering the full episode thumbnail and vertical Short thumbnail.',
         });
         await runCommand(
           path.join(ROOT, 'scripts', 'render-episode.mjs'),
@@ -410,7 +433,7 @@ async function runEpisodeJob(job) {
         await setTaskStatus(file.path, file.id, 'thumbnails', {
           status: 'complete',
           stage: 'Thumbnails generated',
-          detail: 'Landscape thumbnail and both vertical short thumbnails are ready.',
+          detail: 'Landscape and vertical short thumbnails are ready.',
         });
         return;
       }
@@ -522,35 +545,33 @@ async function runEpisodeJob(job) {
       await runCommand(path.join(ROOT, 'scripts', 'render-episode.mjs'), ['thumbnail'], env, (detail) => {
         reportJobOutput(file.id, 'video', detail);
       });
-      for (const part of [1, 2]) {
-        await setTaskStatus(file.path, file.id, 'video', {
-          status: 'running',
-          stage: `Rendering short thumbnail ${part} of 2`,
-          detail: 'Creating the vertical thumbnail for each Short.',
-        });
-        await runCommand(
-          path.join(ROOT, 'scripts', 'render-episode.mjs'),
-          [`short-thumbnail-part-${part}`],
-          env,
-          (detail) => reportJobOutput(file.id, 'video', detail),
-        );
-      }
+      await setTaskStatus(file.path, file.id, 'video', {
+        status: 'running',
+        stage: 'Rendering short thumbnail',
+        detail: 'Creating the vertical Short thumbnail.',
+      });
+      await runCommand(
+        path.join(ROOT, 'scripts', 'render-episode.mjs'),
+        ['short-thumbnail'],
+        env,
+        (detail) => reportJobOutput(file.id, 'video', detail),
+      );
 
       const resolution = job.resolution ?? DEFAULT_VIDEO_RESOLUTION;
       await setTaskStatus(file.path, file.id, 'video', {
-        status: 'running', stage: 'Rendering short video 1 of 2', detail: 'Thumbnail ready; rendering both shorts first.',
+        status: 'running', stage: 'Rendering short video', detail: 'Thumbnails ready; rendering the short video first.', progress: null,
       });
       await runCommand(path.join(ROOT, 'scripts', 'render-episode.mjs'), ['short', resolution], env, (detail) => {
         reportJobOutput(file.id, 'video', detail);
       });
       await setTaskStatus(file.path, file.id, 'video', {
-        status: 'running', stage: 'Rendering full video', detail: 'Both shorts are complete.',
+        status: 'running', stage: 'Rendering full video', detail: 'Short video is complete.', progress: null,
       });
       await runCommand(path.join(ROOT, 'scripts', 'render-episode.mjs'), ['long', resolution], env, (detail) => {
         reportJobOutput(file.id, 'video', detail);
       });
       await setTaskStatus(file.path, file.id, 'video', {
-        status: 'complete', stage: 'Video generated', detail: 'Thumbnail, both shorts, and the full video are ready.',
+        status: 'complete', stage: 'Video generated', detail: 'Thumbnails, the short video, and the full video are ready.', progress: null,
       });
     } finally {
       if (originalCurrentEpisode) {
@@ -638,6 +659,7 @@ const server = http.createServer(async (request, response) => {
           '.jpg': 'image/jpeg',
           '.jpeg': 'image/jpeg',
           '.webp': 'image/webp',
+          '.svg': 'image/svg+xml',
           '.gif': 'image/gif',
           '.mp4': 'video/mp4',
           '.mp3': 'audio/mpeg',
@@ -704,8 +726,11 @@ const server = http.createServer(async (request, response) => {
                   name: entry.name,
                   generatedAt: manifest?.generatedAt ?? null,
                   thumbnailUrl: `/out/${episodeDirectoryName}/thumbnail-versions/${entry.name}/thumbnail.png`,
-                  shortPart1Url: `/out/${episodeDirectoryName}/thumbnail-versions/${entry.name}/short-thumbnail-part-1.png`,
-                  shortPart2Url: `/out/${episodeDirectoryName}/thumbnail-versions/${entry.name}/short-thumbnail-part-2.png`,
+                  shortUrls: (await Promise.all(
+                    ['short-thumbnail.png', 'short-thumbnail-part-1.png', 'short-thumbnail-part-2.png'].map(async (name) =>
+                      await fileExists(path.join(versionsDirectory, entry.name, name))
+                        ? `/out/${episodeDirectoryName}/thumbnail-versions/${entry.name}/${name}` : null),
+                  )).filter(Boolean),
                 };
               }),
           );
@@ -768,6 +793,14 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: 'Choose a questions, audio, thumbnail, or video generation task.' });
         return;
       }
+      if (body.task === 'questions' && body.format !== undefined && body.format !== 'standard') {
+        const topics = await readJson(path.join(ROOT, 'src', 'data', 'topics.json'));
+        if (body.format !== 'picture-guess' || !['emoji', 'image', 'mixed'].includes(body.visuals) ||
+            typeof body.topic !== 'string' || !topics.includes(body.topic)) {
+          sendJson(response, 400, { error: 'Choose a valid picture-guess topic and clue visual type.' });
+          return;
+        }
+      }
       if (body.task === 'video' && body.resolution !== undefined && !isVideoResolution(body.resolution)) {
         sendJson(response, 400, {
           error: `Choose a video resolution: ${['720p', '1080p', '1440p', '4k'].join(', ')}.`,
@@ -826,6 +859,9 @@ const server = http.createServer(async (request, response) => {
         episodeId: file.id,
         episodeNumber: episode.episodeNumber,
         task: body.task,
+        ...(body.task === 'questions' && body.format === 'picture-guess'
+          ? { format: body.format, topic: body.topic, visuals: body.visuals }
+          : {}),
         ...(body.task === 'video'
           ? { resolution: body.resolution ?? DEFAULT_VIDEO_RESOLUTION }
           : {}),
@@ -871,9 +907,9 @@ const server = http.createServer(async (request, response) => {
         sendJson(response, 400, { error: 'Invalid episode review status.' });
         return;
       }
-      body.episode.reviewStatus = 'updated';
+      body.episode.reviewStatus = body.status === 'published' ? 'published' : 'updated';
       await fs.writeFile(file.path, `${JSON.stringify(body.episode, null, 2)}\n`, 'utf8');
-      sendJson(response, 200, { status: 'updated' });
+      sendJson(response, 200, { status: body.episode.reviewStatus });
       return;
     }
 

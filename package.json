@@ -7,7 +7,7 @@
     "review": "node scripts/episode-review-server.mjs",
     "new": "node --env-file=.env scripts/new-episode.mjs",
     "new:draft": "node --env-file=.env scripts/new-episode.mjs --draft",
-    "images": "node --env-file=.env scripts/generate-topic-image.mjs && node --env-file=.env scripts/generate-channel-logo.mjs --optional && node scripts/generate-themed-channel-logo.mjs",
+    "images": "node --env-file=.env scripts/generate-topic-image.mjs && node --env-file=.env scripts/generate-clue-images.mjs && node --env-file=.env scripts/generate-channel-logo.mjs --optional && node scripts/generate-themed-channel-logo.mjs",
     "logo": "node --env-file=.env scripts/generate-channel-logo.mjs && node scripts/generate-themed-channel-logo.mjs",
     "tts": "node --env-file=.env scripts/generate-tts.mjs",
     "voice:samples": "node --env-file=.env scripts/generate-voice-samples.mjs",

@@ -1,7 +1,20 @@
+import { QuizKitzInto } from './QuizKitzInto';
+import { Into } from './Into';
 import { SameNameHunterFreedomTrailStudio } from './SameNameHunterFreedomTrailStudio';
 import React, { useMemo } from 'react';
-import { Audio, Composition, Series, interpolate, staticFile, useVideoConfig } from 'remotion';
+import {
+  Audio,
+  Composition,
+  OffthreadVideo,
+  Sequence,
+  Series,
+  interpolate,
+  staticFile,
+  useVideoConfig,
+  Folder,
+} from 'remotion';
 import episodeDataJson from './data/episode.json';
+import channelIntro from './data/channel-intro.json';
 import { QuizCard, QuestionItem } from './components/QuizCard';
 import { IntroCard, OutroCard } from './components/IntroOutro';
 import { ThumbnailCard } from './components/Thumbnail';
@@ -9,6 +22,7 @@ import { BrainBreak, BrainBreakData } from './components/BrainBreak';
 import { EpisodePromo, PROMO_DURATION_SEC } from './components/EpisodePromo';
 
 const FPS = 60;
+const channelIntroFrames = Math.round(channelIntro.sourceFrames / channelIntro.sourceFps * FPS);
 interface EpisodeData {
   channelName: string;
   episodeNumber?: number;
@@ -25,11 +39,13 @@ interface EpisodeData {
   brainBreak?: BrainBreakData;
   viewerChallenge?: { question: string; answer: string };
   viewerChallengeDurationSec?: number;
-  previousViewerChallenge?: { question: string; answer: string } | null;
+  viewerChallengeAnswerDurationSec?: number;
   subscribePrompt?: string;
   subscribePromptDurationSec?: number;
   answerDelaySec?: number;
   questions: QuestionItem[];
+  shortQuestionIndices?: number[];
+  format?: 'standard' | 'picture-guess' | 'christmas-special';
 }
 const episodeData = episodeDataJson as EpisodeData;
 const channelLogo = episodeData.channelLogoThemed ?? episodeData.channelLogo;
@@ -49,6 +65,8 @@ const brainBreakDurationFrames = brainBreakData
         brainBreakData.ttsIntroDurationSec,
         ...brainBreakData.ttsSegmentDurationsSec,
         brainBreakData.ttsChallengeDurationSec,
+        2,
+        brainBreakData.ttsChallengeAnswerDurationSec ?? 2,
         brainBreakData.ttsResumeDurationSec,
       ].reduce(
         (sum, duration) => sum + Math.max(1, Math.round(duration * FPS)),
@@ -57,10 +75,12 @@ const brainBreakDurationFrames = brainBreakData
     : Math.max(1, Math.round((brainBreakData.durationSec / (brainBreakData.facts.length + 1)) * FPS)) *
       (brainBreakData.facts.length + 1)
   : 0;
-const challengeOutroSec = Math.max(
-  episodeData.outroSec,
-  episodeData.viewerChallengeDurationSec ?? 0,
-);
+const challengeIntroSec = episodeData.viewerChallenge
+  ? Math.max(episodeData.outroSec, episodeData.viewerChallengeDurationSec ?? 0)
+  : 0;
+const challengeAnswerSec = episodeData.viewerChallenge
+  ? Math.max(episodeData.outroSec, episodeData.viewerChallengeAnswerDurationSec ?? 0)
+  : 0;
 const subscribeOutroSec = Math.max(
   episodeData.outroSec,
   episodeData.subscribePromptDurationSec ?? 0,
@@ -68,21 +88,24 @@ const subscribeOutroSec = Math.max(
 
 const QuizEpisode: React.FC<{
   activeQuestions?: QuestionItem[];
+  questionIndices?: number[];
   questionOffset?: number;
   questionTotal?: number;
   brainBreakAfterIndex?: number;
-  includeChallengeOutro?: boolean;
+  includeChallenge?: boolean;
 }> = ({
   activeQuestions = questions,
+  questionIndices,
   questionOffset = 0,
   questionTotal = questions.length,
   brainBreakAfterIndex = 9,
-  includeChallengeOutro = true,
+  includeChallenge = true,
 }) => {
   const { durationInFrames } = useVideoConfig();
 
   const introFrames = Math.round(episodeData.introSec * FPS);
-  const challengeOutroFrames = Math.round(challengeOutroSec * FPS);
+  const challengeIntroFrames = includeChallenge ? Math.round(challengeIntroSec * FPS) : 0;
+  const challengeAnswerFrames = includeChallenge ? Math.round(challengeAnswerSec * FPS) : 0;
   const subscribeOutroFrames = Math.round(subscribeOutroSec * FPS);
   const introRangeLabel = activeQuestions.length < questions.length
     ? `QUESTIONS ${questionOffset + 1}-${questionOffset + activeQuestions.length} • `
@@ -93,6 +116,10 @@ const QuizEpisode: React.FC<{
   const speechWindows = useMemo(() => {
     const windows: Array<[number, number]> = [[0, introFrames]];
     let cursor = introFrames;
+    if (challengeIntroFrames) {
+      windows.push([cursor, cursor + challengeIntroFrames]);
+      cursor += challengeIntroFrames;
+    }
 
     for (let i = 0; i < activeQuestions.length; i++) {
       const q = activeQuestions[i];
@@ -100,7 +127,12 @@ const QuizEpisode: React.FC<{
       const answerDelayFrames = Math.round(answerDelaySec * FPS);
       const revealFrames = Math.round(q.revealSec * FPS);
 
-      windows.push([cursor + 6, cursor + Math.min(timerFrames - 4, Math.round(2.3 * FPS))]);
+      windows.push([
+        cursor + 6,
+        cursor + (episodeData.format === 'christmas-special'
+          ? timerFrames - 4
+          : Math.min(timerFrames - 4, Math.round(2.3 * FPS))),
+      ]);
       windows.push([
         cursor + timerFrames + answerDelayFrames,
         cursor + timerFrames + answerDelayFrames + revealFrames - 4,
@@ -112,10 +144,12 @@ const QuizEpisode: React.FC<{
           brainBreak.ttsIntroDurationSec ?? 0,
           ...(brainBreak.ttsSegmentDurationsSec ?? []),
           brainBreak.ttsChallengeDurationSec ?? 0,
+          2,
+          brainBreak.ttsChallengeAnswerDurationSec ?? 2,
           brainBreak.ttsResumeDurationSec ?? 0,
         ];
         let segmentStart = cursor;
-        if (segmentDurations.length === brainBreak.facts.length + 3 && segmentDurations.every(Boolean)) {
+        if (segmentDurations.length === brainBreak.facts.length + 5 && segmentDurations.every(Boolean)) {
           for (const duration of segmentDurations) {
             const segmentFrames = Math.round(duration * FPS);
             windows.push([segmentStart, segmentStart + segmentFrames]);
@@ -127,9 +161,9 @@ const QuizEpisode: React.FC<{
         cursor += brainBreakFrames;
       }
     }
-    if (includeChallengeOutro) {
-      windows.push([cursor, cursor + challengeOutroFrames]);
-      cursor += challengeOutroFrames;
+    if (challengeAnswerFrames) {
+      windows.push([cursor, cursor + challengeAnswerFrames]);
+      cursor += challengeAnswerFrames;
     }
     windows.push([cursor, cursor + subscribeOutroFrames]);
     return windows;
@@ -138,8 +172,8 @@ const QuizEpisode: React.FC<{
     brainBreakAfterIndex,
     brainBreak,
     brainBreakFrames,
-    challengeOutroFrames,
-    includeChallengeOutro,
+    challengeIntroFrames,
+    challengeAnswerFrames,
     introFrames,
     questionOffset,
     subscribeOutroFrames,
@@ -191,12 +225,29 @@ const QuizEpisode: React.FC<{
           <Audio src={staticFile(`${episodeAudioPath}/welcome-intro.${audioExtension}`)} volume={1.35} />
         </Series.Sequence>
 
+        {challengeIntroFrames > 0 && (
+          <Series.Sequence durationInFrames={challengeIntroFrames}>
+            <OutroCard
+              section="challenge"
+              channelName={episodeData.channelName}
+              channelLogo={channelLogo}
+              questionCount={activeQuestions.length}
+              viewerChallenge={episodeData.viewerChallenge}
+              episodeAudioPath={episodeAudioPath}
+              episodeNumber={episodeNumber}
+              topicImage={topicImage}
+              audioExtension={audioExtension}
+            />
+          </Series.Sequence>
+        )}
+
         {activeQuestions.map((q, idx) => (
           <React.Fragment key={idx}>
             <Series.Sequence durationInFrames={Math.round((q.timerSec + answerDelaySec + q.revealSec) * FPS)}>
               <QuizCard
                 item={q}
                 index={questionOffset + idx}
+                audioIndex={questionIndices?.[idx] ?? questionOffset + idx}
                 total={questionTotal}
                 episodeAudioPath={episodeAudioPath}
                 episodeNumber={episodeNumber}
@@ -205,6 +256,7 @@ const QuizEpisode: React.FC<{
                 audioExtension={audioExtension}
                 topicImage={topicImage}
                 answerDelaySec={answerDelaySec}
+                christmasSpecial={episodeData.format === 'christmas-special'}
               />
             </Series.Sequence>
             {idx === brainBreakAfterIndex && brainBreak && (
@@ -223,15 +275,14 @@ const QuizEpisode: React.FC<{
           </React.Fragment>
         ))}
 
-        {includeChallengeOutro && (
-          <Series.Sequence durationInFrames={challengeOutroFrames}>
+        {challengeAnswerFrames > 0 && (
+          <Series.Sequence durationInFrames={challengeAnswerFrames}>
             <OutroCard
-              section="challenge"
+              section="answer"
               channelName={episodeData.channelName}
               channelLogo={channelLogo}
               questionCount={activeQuestions.length}
               viewerChallenge={episodeData.viewerChallenge}
-              previousViewerChallenge={episodeData.previousViewerChallenge}
               subscribePrompt={episodeData.subscribePrompt}
               episodeAudioPath={episodeAudioPath}
               episodeNumber={episodeNumber}
@@ -247,7 +298,6 @@ const QuizEpisode: React.FC<{
             channelLogo={channelLogo}
             questionCount={activeQuestions.length}
             viewerChallenge={episodeData.viewerChallenge}
-            previousViewerChallenge={episodeData.previousViewerChallenge}
             subscribePrompt={episodeData.subscribePrompt}
             episodeAudioPath={episodeAudioPath}
             episodeNumber={episodeNumber}
@@ -260,10 +310,29 @@ const QuizEpisode: React.FC<{
   );
 };
 
+const QuizEpisodeWithChannelIntro: React.FC<React.ComponentProps<typeof QuizEpisode>> = (props) => {
+  const { width, height } = useVideoConfig();
+  const introVideo = height > width ? channelIntro.portrait : channelIntro.landscape;
+
+  return (
+    <>
+      <Sequence durationInFrames={channelIntroFrames}>
+        <OffthreadVideo
+          src={staticFile(introVideo)}
+          style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+        />
+      </Sequence>
+      <Sequence from={channelIntroFrames}>
+        <QuizEpisode {...props} />
+      </Sequence>
+    </>
+  );
+};
+
 export const RemotionRoot: React.FC = () => {
   const introFrames = Math.round(episodeData.introSec * FPS);
-  const outroFrames = Math.round(challengeOutroSec * FPS) + Math.round(subscribeOutroSec * FPS);
-  const shortOutroFrames = Math.round(subscribeOutroSec * FPS);
+  const challengeFrames = Math.round(challengeIntroSec * FPS) + Math.round(challengeAnswerSec * FPS);
+  const outroFrames = challengeFrames + Math.round(subscribeOutroSec * FPS);
   const brainBreakFrames = brainBreakDurationFrames;
 
   const questionsFrames = questions.reduce(
@@ -271,9 +340,17 @@ export const RemotionRoot: React.FC = () => {
     0
   );
 
-  const firstShortQuestions = questions.slice(0, 10);
-  const secondShortQuestions = questions.slice(10, 20);
-  const sampleQuestions = firstShortQuestions.slice(0, 4);
+  const remainingQuestionIndices = questions
+    .map((_, index) => index)
+    .slice(5);
+  const selectedShortQuestionIndices = Array.isArray(episodeData.shortQuestionIndices)
+    ? episodeData.shortQuestionIndices.filter((index) =>
+        Number.isInteger(index) && index >= 5 && index < questions.length
+      ).slice(0, 10)
+    : remainingQuestionIndices.slice(0, 10);
+  const shortQuestions = selectedShortQuestionIndices.map((index) => questions[index]);
+  const shortQuestionCount = shortQuestions.length;
+  const sampleQuestions = shortQuestions.slice(0, 4);
   const syncSampleDurationFrames =
     introFrames +
     sampleQuestions.reduce(
@@ -282,41 +359,31 @@ export const RemotionRoot: React.FC = () => {
     ) +
     brainBreakFrames +
     outroFrames;
-  const firstShortQuestionsFrames = firstShortQuestions.reduce(
-    (sum, q) => sum + Math.round((q.timerSec + answerDelaySec + q.revealSec) * FPS),
-    0
-  );
-  const secondShortQuestionsFrames = secondShortQuestions.reduce(
+  const shortQuestionsFrames = shortQuestions.reduce(
     (sum, q) => sum + Math.round((q.timerSec + answerDelaySec + q.revealSec) * FPS),
     0
   );
   const featuredQuestion =
     questions.find((q) => q.tier === 'IMPOSSIBLE' && q.mode !== 'multiple-choice') ??
     questions[questions.length - 1];
-  const firstShortFeaturedQuestion =
-    firstShortQuestions.find((q) => q.mode === 'odd-one-out') ?? firstShortQuestions[0];
   const thumbnailSelections = (episodeData as EpisodeData & {
     thumbnailSelections?: {
       landscapeQuestionIndex?: number;
-      shortPart1QuestionIndex?: number;
-      shortPart2QuestionIndex?: number;
+      shortQuestionIndex?: number;
     };
   }).thumbnailSelections;
   const selectedLandscapeQuestion = questions[thumbnailSelections?.landscapeQuestionIndex ?? -1] ?? featuredQuestion;
-  const selectedShortPart1Question =
-    firstShortQuestions[thumbnailSelections?.shortPart1QuestionIndex ?? -1] ??
-    firstShortQuestions.find((q) => q.mode === 'odd-one-out') ??
-    firstShortQuestions[0];
-  const selectedShortPart2Question =
-    questions[thumbnailSelections?.shortPart2QuestionIndex ?? -1] ??
-    featuredQuestion;
+  const selectedShortQuestion =
+    shortQuestions[thumbnailSelections?.shortQuestionIndex ?? -1] ??
+    shortQuestions.find((q) => q.mode === 'odd-one-out') ??
+    shortQuestions[0];
 
   return (
     <>
       <Composition
         id="QuizBlitzModern"
-        component={QuizEpisode}
-        durationInFrames={introFrames + questionsFrames + brainBreakFrames + outroFrames}
+        component={QuizEpisodeWithChannelIntro}
+        durationInFrames={channelIntroFrames + introFrames + questionsFrames + brainBreakFrames + outroFrames}
         fps={FPS}
         width={3840}
         height={2160}
@@ -324,37 +391,22 @@ export const RemotionRoot: React.FC = () => {
           activeQuestions: questions,
           questionOffset: 0,
           questionTotal: questions.length,
-          brainBreakAfterIndex: 9,
+          brainBreakAfterIndex: Math.ceil(questions.length / 2) - 1,
         }}
       />
       <Composition
-        id="QuizBlitzShortPart1"
-        component={QuizEpisode}
-        durationInFrames={introFrames + firstShortQuestionsFrames + shortOutroFrames}
+        id="QuizBlitzShort"
+        component={QuizEpisodeWithChannelIntro}
+        durationInFrames={channelIntroFrames + introFrames + shortQuestionsFrames + outroFrames}
         fps={FPS}
         width={1080}
         height={1920}
         defaultProps={{
-          activeQuestions: firstShortQuestions,
+          activeQuestions: shortQuestions,
+          questionIndices: selectedShortQuestionIndices,
           questionOffset: 0,
-          questionTotal: questions.length,
+          questionTotal: shortQuestions.length,
           brainBreakAfterIndex: -1,
-          includeChallengeOutro: false,
-        }}
-      />
-      <Composition
-        id="QuizBlitzShortPart2"
-        component={QuizEpisode}
-        durationInFrames={introFrames + secondShortQuestionsFrames + shortOutroFrames}
-        fps={FPS}
-        width={1080}
-        height={1920}
-        defaultProps={{
-          activeQuestions: secondShortQuestions,
-          questionOffset: 10,
-          questionTotal: questions.length,
-          brainBreakAfterIndex: -1,
-          includeChallengeOutro: false,
         }}
       />
       <Composition
@@ -366,6 +418,7 @@ export const RemotionRoot: React.FC = () => {
         height={1920}
         defaultProps={{
           activeQuestions: sampleQuestions,
+          questionIndices: selectedShortQuestionIndices.slice(0, 4),
           questionOffset: 0,
           questionTotal: 4,
           brainBreakAfterIndex: 1,
@@ -380,6 +433,7 @@ export const RemotionRoot: React.FC = () => {
         height={2160}
         defaultProps={{
           activeQuestions: sampleQuestions,
+          questionIndices: selectedShortQuestionIndices.slice(0, 4),
           questionOffset: 0,
           questionTotal: 4,
           brainBreakAfterIndex: 1,
@@ -422,7 +476,7 @@ export const RemotionRoot: React.FC = () => {
         }}
       />
       <Composition
-        id="QuizShortThumbnailPart1"
+        id="QuizShortThumbnail"
         component={ThumbnailCard}
         durationInFrames={1}
         fps={FPS}
@@ -435,24 +489,7 @@ export const RemotionRoot: React.FC = () => {
           episodeTitle: episodeData.episodeTitle,
           topic: episodeData.topic ?? 'Amazing Knowledge',
           topicImage,
-          featuredQuestion: selectedShortPart1Question,
-        }}
-      />
-      <Composition
-        id="QuizShortThumbnailPart2"
-        component={ThumbnailCard}
-        durationInFrames={1}
-        fps={FPS}
-        width={1080}
-        height={1920}
-        defaultProps={{
-          variant: 'short',
-          episodeNumber,
-          channelLogo,
-          episodeTitle: episodeData.episodeTitle,
-          topic: episodeData.topic ?? 'Amazing Knowledge',
-          topicImage,
-          featuredQuestion: selectedShortPart2Question,
+          featuredQuestion: selectedShortQuestion,
         }}
       />
       <Composition
@@ -462,6 +499,24 @@ export const RemotionRoot: React.FC = () => {
         fps={30}
         width={1920}
         height={1080}
+      />
+      <Folder name="promotion" />
+      <Folder name="QuizKitz-intro" />
+      <Composition
+        id="into"
+        component={Into}
+        durationInFrames={13184}
+        fps={60}
+        width={3840}
+        height={2160}
+      />
+      <Composition
+        id="QuizKitz-into"
+        component={QuizKitzInto}
+        durationInFrames={13184}
+        fps={60}
+        width={3840}
+        height={2160}
       />
     </>
   );

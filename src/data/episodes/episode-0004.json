@@ -7,12 +7,12 @@
   "episodeTitle": "Discovering US States",
   "subtitle": "Fun Trivia for Young Explorers",
   "topic": "US States",
-  "introSec": 3.5,
+  "introSec": 6.125,
   "outroSec": 9,
   "answerDelaySec": 0.5,
   "brainBreak": {
     "title": "State Fun Facts",
-    "durationSec": 60,
+    "durationSec": 20.05,
     "facts": [
       "Alaska is the largest state.",
       "Hawaii is the only island state.",
@@ -21,7 +21,16 @@
     ],
     "challengeQuestion": "Which state is the only island state?",
     "challengeAnswer": "Hawaii",
-    "ttsText": "Let's take a fun break and learn some cool facts about US states! Did you know Alaska is the largest state by area? It's huge! Hawaii is unique because it's the only state made up entirely of islands. California is bustling with people, making it the most populous state. On the other hand, Rhode Island is the smallest state by area. Now, here's a question for you: which state is the only island state? That's right, it's Hawaii! Isn't learning about states fun?"
+    "ttsText": "Let's take a fun break and learn some cool facts about US states! Did you know Alaska is the largest state by area? It's huge! Hawaii is unique because it's the only state made up entirely of islands. California is bustling with people, making it the most populous state. On the other hand, Rhode Island is the smallest state by area. Now, here's a question for you: which state is the only island state? That's right, it's Hawaii! Isn't learning about states fun?",
+    "ttsIntroDurationSec": 2.5,
+    "ttsSegmentDurationsSec": [
+      2.55,
+      2.775,
+      2.475,
+      2.65
+    ],
+    "ttsChallengeDurationSec": 5.025,
+    "ttsResumeDurationSec": 2.075
   },
   "viewerChallenge": {
     "question": "I am a state that starts with 'M'. If you add the number of letters in my name to the number of vowels, you get 10. Which state am I? Pause and comment your answer!",
@@ -135,21 +144,21 @@
         "🌽",
         "🌽",
         "🌽",
-        "🌽",
-        "🌽",
-        "🌽",
-        "🌽",
-        "🌽",
-        "🌽",
-        "🌽",
         "🍍",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
+        "🌽",
         "🌽",
         "🌽",
         "🌽",
         "🌽"
       ],
       "columns": 4,
-      "oddIndex": 11,
+      "oddIndex": 4,
       "ttsAnswer": "The pineapple is the odd one out.",
       "timerSec": 4.5,
       "revealSec": 2.2
@@ -192,17 +201,17 @@
         "🏔️",
         "🏔️",
         "🏔️",
-        "🏔️",
-        "🏔️",
-        "🏔️",
         "🏖️",
+        "🏔️",
+        "🏔️",
+        "🏔️",
         "🏔️",
         "🏔️",
         "🏔️",
         "🏔️"
       ],
       "columns": 4,
-      "oddIndex": 11,
+      "oddIndex": 8,
       "ttsAnswer": "The beach is the odd one out.",
       "timerSec": 4.5,
       "revealSec": 2.2
@@ -223,18 +232,18 @@
         "🔷",
         "🔷",
         "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
+        "🔷",
         "🔶",
-        "🔷",
-        "🔷",
-        "🔷",
-        "🔷",
-        "🔷",
-        "🔷",
-        "🔷",
         "🔷"
       ],
       "columns": 5,
-      "oddIndex": 11,
+      "oddIndex": 18,
       "ttsAnswer": "The diamond shape is the odd one out.",
       "timerSec": 5,
       "revealSec": 2.5
@@ -392,5 +401,49 @@
       "timerSec": 5,
       "revealSec": 2.8
     }
+  ],
+  "thumbnailSelections": {
+    "landscapeQuestionIndex": 5,
+    "shortPart1QuestionIndex": 1,
+    "shortPart2QuestionIndex": 16
+  },
+  "reviewStatus": "updated",
+  "production": {
+    "audio": {
+      "status": "pending",
+      "stage": "Audio needs regeneration",
+      "detail": "Generate audio to include the viewer challenge and answer.",
+      "updatedAt": "2026-11-29T05:34:28.176Z"
+    },
+    "thumbnails": {
+      "status": "complete",
+      "stage": "Thumbnails generated",
+      "detail": "Landscape thumbnail and both vertical short thumbnails are ready.",
+      "updatedAt": "2026-11-29T05:37:03.109Z"
+    },
+    "video": {
+      "status": "complete",
+      "stage": "Video generated",
+      "detail": "Thumbnails, the short video, and the full video are ready.",
+      "updatedAt": "2026-11-29T07:04:25.092Z"
+    }
+  },
+  "viewerChallengeDurationSec": 12.475,
+  "viewerChallengeAnswerDurationSec": 3.5500000000000003,
+  "subscribePromptDurationSec": 11.725,
+  "ttsAudioExtension": "wav",
+  "ttsVoice": "bf_alice",
+  "channelLogoThemed": "images/brand/quiz-kitz-logo-transparent-theme-0004.png",
+  "shortQuestionIndices": [
+    8,
+    9,
+    16,
+    5,
+    15,
+    13,
+    14,
+    6,
+    10,
+    11
   ]
 }

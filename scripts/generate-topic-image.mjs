@@ -1,9 +1,9 @@
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import crypto from 'node:crypto';
-import OpenAI from 'openai';
+import { createAiProviders } from './ai-providers.mjs';
 
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const { generateImage } = createAiProviders();
 const EPISODE_PATH = path.resolve(process.env.EPISODE_PATH ?? 'src/data/episode.json');
 const IMAGE_ROOT = path.resolve('public/images/episodes');
 const SHARED_IMAGE_CACHE = path.resolve('public/images/.cache');
@@ -19,8 +19,6 @@ async function fileExistsAt(filePath) {
 }
 
 async function main() {
-  if (!process.env.OPENAI_API_KEY) throw new Error('Missing OPENAI_API_KEY');
-
   const episode = JSON.parse(await fs.readFile(EPISODE_PATH, 'utf-8'));
   const episodeNumber = episode.episodeNumber ?? 1;
   if (!Number.isInteger(episodeNumber) || episodeNumber < 1) {
@@ -35,19 +33,25 @@ async function main() {
   const publicImagePath = `images/episodes/${imageName}`;
   const imageCacheKey = crypto
     .createHash('sha256')
+    .update(`topic:1536x1024:png:${episode.topic.trim().toLocaleLowerCase('en-US')}`)
+    .digest('hex');
+  const legacyCacheKey = crypto
+    .createHash('sha256')
     .update(`gpt-image-2:1536x1024:medium:png:${episode.topic.trim().toLocaleLowerCase('en-US')}`)
     .digest('hex');
   const cachedImagePath = path.join(SHARED_IMAGE_CACHE, `${imageCacheKey}.png`);
+  const legacyImagePath = path.join(SHARED_IMAGE_CACHE, `${legacyCacheKey}.png`);
   const forceRegenerate = process.argv.includes('--force');
   await fs.mkdir(IMAGE_ROOT, { recursive: true });
 
-  const [imageExists, cachedImageExists] = await Promise.all([
+  const [imageExists, cachedImageExists, legacyImageExists] = await Promise.all([
     fileExistsAt(imagePath),
     fileExistsAt(cachedImagePath),
+    fileExistsAt(legacyImagePath),
   ]);
 
-  if (!forceRegenerate && cachedImageExists) {
-    await fs.copyFile(cachedImagePath, imagePath);
+  if (!forceRegenerate && (cachedImageExists || legacyImageExists)) {
+    await fs.copyFile(cachedImageExists ? cachedImagePath : legacyImagePath, imagePath);
     console.log(`♻️  Reused shared topic artwork for "${episode.topic}".`);
   } else if (imageExists && !forceRegenerate) {
     await fs.mkdir(SHARED_IMAGE_CACHE, { recursive: true });
@@ -57,26 +61,8 @@ async function main() {
     const prompt = `Create an original, polished, child-friendly educational quiz background illustration about "${episode.topic}" for the episode "${episode.episodeTitle}". Make the topic itself unmistakable through clear, recognizable objects and details arranged as a full-bleed illustrated collage across a wide landscape canvas. The relevant objects should fill the image and work behind video text and as a YouTube thumbnail. Do not depict a place, building, room, landscape, or scenery. Do not include text, letters, numbers, labels, logos, watermarks, maps, map pins, or abstract gradients.`;
 
     console.log(`${forceRegenerate ? '🎨 Regenerating' : '🎨 Generating'} topic artwork for episode ${episodeNumber}: "${episode.topic}"...`);
-    const response = await openai.images.generate({
-      model: 'gpt-image-2',
-      prompt,
-      size: '1536x1024',
-      quality: 'medium',
-      output_format: 'png',
-      n: 1,
-    });
-    const generatedImage = response.data?.[0];
-    if (generatedImage?.b64_json) {
-      await fs.writeFile(imagePath, Buffer.from(generatedImage.b64_json, 'base64'));
-    } else if (generatedImage?.url) {
-      const imageResponse = await fetch(generatedImage.url);
-      if (!imageResponse.ok) {
-        throw new Error(`Could not download generated artwork: ${imageResponse.status} ${imageResponse.statusText}`);
-      }
-      await fs.writeFile(imagePath, Buffer.from(await imageResponse.arrayBuffer()));
-    } else {
-      throw new Error('Image generation returned no image content.');
-    }
+    const image = await generateImage({ prompt, size: '1536x1024' });
+    await fs.writeFile(imagePath, image);
     await fs.mkdir(SHARED_IMAGE_CACHE, { recursive: true });
     await fs.copyFile(imagePath, cachedImagePath);
   }

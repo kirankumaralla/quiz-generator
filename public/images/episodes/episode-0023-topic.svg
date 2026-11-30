@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#081b4b"/>
+      <stop offset="1" stop-color="#226c82"/>
+    </linearGradient>
+    <linearGradient id="snow" x2="0" y2="1">
+      <stop stop-color="#dff8ff"/>
+      <stop offset="1" stop-color="#a8d7e8"/>
+    </linearGradient>
+    <g id="tree">
+      <rect x="-18" y="130" width="36" height="75" rx="8" fill="#74442c"/>
+      <path d="M0 -105 -95 40 -52 32 -112 110 112 110 52 32 95 40Z" fill="#075b45" stroke="#7ee5ae" stroke-width="6" stroke-linejoin="round"/>
+      <circle cx="-38" cy="51" r="10" fill="#ffd166"/>
+      <circle cx="35" cy="23" r="10" fill="#f97373"/>
+      <circle cx="45" cy="87" r="10" fill="#93c5fd"/>
+      <circle cx="-57" cy="91" r="10" fill="#f9a8d4"/>
+      <path d="m0-130 8 20 21 1-16 13 5 20-18-11-18 11 5-20-16-13 21-1z" fill="#ffd166"/>
+    </g>
+  </defs>
+  <rect width="1920" height="1080" fill="url(#sky)"/>
+  <path d="M0 25 Q480 190 960 35 T1920 25" fill="none" stroke="#fef3c7" stroke-width="8"/>
+  <g stroke="#fff" stroke-width="3">
+    <circle cx="130" cy="65" r="15" fill="#ef4444"/><circle cx="300" cy="103" r="15" fill="#facc15"/>
+    <circle cx="470" cy="116" r="15" fill="#4ade80"/><circle cx="640" cy="104" r="15" fill="#60a5fa"/>
+    <circle cx="810" cy="76" r="15" fill="#f472b6"/><circle cx="960" cy="35" r="15" fill="#facc15"/>
+    <circle cx="1110" cy="76" r="15" fill="#4ade80"/><circle cx="1280" cy="104" r="15" fill="#ef4444"/>
+    <circle cx="1450" cy="116" r="15" fill="#60a5fa"/><circle cx="1620" cy="103" r="15" fill="#f472b6"/>
+    <circle cx="1790" cy="65" r="15" fill="#facc15"/>
+  </g>
+  <g fill="#fff" opacity=".8">
+    <circle cx="80" cy="120" r="8"/><circle cx="235" cy="220" r="6"/><circle cx="390" cy="80" r="7"/>
+    <circle cx="555" cy="155" r="5"/><circle cx="765" cy="75" r="7"/><circle cx="980" cy="180" r="6"/>
+    <circle cx="1160" cy="95" r="8"/><circle cx="1345" cy="210" r="5"/><circle cx="1530" cy="90" r="7"/>
+    <circle cx="1720" cy="210" r="6"/><circle cx="1850" cy="110" r="8"/>
+    <circle cx="130" cy="450" r="6"/><circle cx="345" cy="390" r="8"/><circle cx="1665" cy="390" r="8"/>
+    <circle cx="1820" cy="510" r="6"/>
+  </g>
+  <path d="M0 780 Q380 690 720 790 T1450 770 T1920 755 V1080 H0Z" fill="url(#snow)"/>
+  <use href="#tree" transform="translate(165 745) scale(1.7)"/>
+  <use href="#tree" transform="translate(1740 745) scale(1.7)"/>
+  <use href="#tree" transform="translate(370 820) scale(.8)"/>
+  <use href="#tree" transform="translate(1540 820) scale(.8)"/>
+  <g transform="translate(520 925)">
+    <rect x="-70" y="-55" width="140" height="100" rx="12" fill="#dc2626"/>
+    <path d="M-12-55 H12 V45 H-12Z M-70-17 H70 V7 H-70Z" fill="#fde68a"/>
+  </g>
+  <g transform="translate(1390 930)">
+    <rect x="-65" y="-45" width="130" height="90" rx="12" fill="#2563eb"/>
+    <path d="M-10-45 H10 V45 H-10Z M-65-12 H65 V8 H-65Z" fill="#fbcfe8"/>
+  </g>
+</svg>

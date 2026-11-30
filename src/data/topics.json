@@ -69,12 +69,19 @@
   "DC Movies",
   "Disney Movies",
   "Disney Characters",
+  "Disney Animal Characters",
+  "Disney Animated Heroes",
+  "Disney Sidekicks",
   "Animated Movies",
+  "Family Movies",
   "Superheroes",
   "Classic Movies",
   "Oscar Winners",
   "Popular TV Shows",
   "Cartoons",
+  "Classic Cartoons",
+  "Cartoon Animals",
+  "Cartoon Heroes",
   "Anime",
   "Music History",
   "Rock Music",
@@ -101,5 +108,6 @@
   "Architecture",
   "Famous Artists",
   "Books and Literature",
-  "Language and Words"
+  "Language and Words",
+  "Cricket"
 ]

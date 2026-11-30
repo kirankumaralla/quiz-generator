@@ -91,8 +91,22 @@ export function validateEpisode(episode, { allowAnswerReview = false } = {}) {
   if (!Array.isArray(episode.questions)) {
     throw new Error('Episode must contain a questions array.');
   }
-  if (episode.questions.length !== 20) {
-    errors.push(`Episode must contain exactly 20 questions (found ${episode.questions.length}).`);
+  for (const field of ['introNarration', 'kokoroVoice', 'openaiTtsVoice']) {
+    if (episode[field] !== undefined &&
+        (typeof episode[field] !== 'string' || !episode[field].trim())) {
+      errors.push(`${field} must be a non-empty string when provided.`);
+    }
+  }
+  if (episode.viewerChallenge != null &&
+      (typeof episode.viewerChallenge.question !== 'string' || !episode.viewerChallenge.question.trim() ||
+       typeof episode.viewerChallenge.answer !== 'string' || !episode.viewerChallenge.answer.trim())) {
+    errors.push('Viewer challenge must include a non-empty question and answer.');
+  }
+  const pictureGuess = episode.format === 'picture-guess';
+  const christmasSpecial = episode.format === 'christmas-special';
+  const expectedQuestions = christmasSpecial ? 50 : pictureGuess ? 30 : 20;
+  if (episode.questions.length !== expectedQuestions) {
+    errors.push(`Episode must contain exactly ${expectedQuestions} questions (found ${episode.questions.length}).`);
   }
 
   const tiers = [
@@ -103,6 +117,12 @@ export function validateEpisode(episode, { allowAnswerReview = false } = {}) {
   ];
 
   const modeCounts = { clue: 0, 'multiple-choice': 0, 'odd-one-out': 0 };
+  if (episode.format !== undefined && !['picture-guess', 'standard', 'christmas-special'].includes(episode.format)) {
+    errors.push(`Unsupported episode format "${episode.format}".`);
+  }
+  if (pictureGuess && !['emoji', 'image', 'mixed'].includes(episode.clueVisuals)) {
+    errors.push('Picture-guess episodes must specify clueVisuals as "emoji", "image", or "mixed".');
+  }
   episode.questions.forEach((question, index) => {
     const label = `Question ${index + 1}`;
     if (!question.prompt || !question.ttsAnswer) {
@@ -121,6 +141,16 @@ export function validateEpisode(episode, { allowAnswerReview = false } = {}) {
         errors.push(`${label} ttsAnswer "${question.ttsAnswer}" must say clue answer "${answerText}".`);
       }
       const wordPattern = pattern.replace(/\s+/g, '');
+      if (pictureGuess && (episode.clueVisuals === 'image' || (episode.clueVisuals === 'mixed' && index % 2 === 1)) &&
+          (typeof question.clueImagePrompt !== 'string' || !question.clueImagePrompt.trim() ||
+           typeof question.clueImage !== 'string' ||
+           !/^images\/episodes\/episode-\d+-clue-\d+\.png$/.test(question.clueImage))) {
+        errors.push(`${label} needs an image description and a valid episode clue image path.`);
+      }
+      if (pictureGuess && (typeof question.clue !== 'string' ||
+          !/[\p{Extended_Pictographic}\p{Regional_Indicator}]/u.test(question.clue))) {
+        errors.push(`${label} must include an emoji picture clue.`);
+      }
       if (!allowAnswerReview && /^[A-Z_]+$/.test(wordPattern)) {
         if (wordPattern.length !== answer.length) {
           errors.push(`${label} clue for "${answer}" must be "${answer.replace(/[AEIOU]/g, '_')}" (${answer.length} letters/underscores); found "${wordPattern}".`);
@@ -185,7 +215,17 @@ export function validateEpisode(episode, { allowAnswerReview = false } = {}) {
       errors.push(`${label} has unsupported mode "${question.mode}".`);
     }
 
-    const tierIndex = index < 5 ? 0 : index < 10 ? 1 : index < 15 ? 2 : 3;
+    if (pictureGuess && question.mode !== 'clue') {
+      errors.push(`${label} must use clue mode in a picture-guess episode.`);
+    }
+    if (christmasSpecial && question.mode !== 'multiple-choice') {
+      errors.push(`${label} must use multiple-choice mode in the Christmas special.`);
+    }
+    const tierIndex = christmasSpecial
+      ? index < 13 ? 0 : index < 25 ? 1 : index < 38 ? 2 : 3
+      : pictureGuess
+      ? index < 8 ? 0 : index < 16 ? 1 : index < 23 ? 2 : 3
+      : index < 5 ? 0 : index < 10 ? 1 : index < 15 ? 2 : 3;
     const [tier, timer, reveal] = tiers[tierIndex];
     if (question.tier !== tier) errors.push(`${label} should use tier ${tier}.`);
     if (typeof question.timerSec !== 'number' || question.timerSec < timer) {
@@ -196,11 +236,13 @@ export function validateEpisode(episode, { allowAnswerReview = false } = {}) {
     }
   });
 
-  Object.entries(modeCounts).forEach(([mode, count]) => {
-    if (count < 6 || count > 7) {
-      errors.push(`Episode must have 6 or 7 ${mode} questions (found ${count}).`);
-    }
-  });
+  if (!pictureGuess && !christmasSpecial) {
+    Object.entries(modeCounts).forEach(([mode, count]) => {
+      if (count < 6 || count > 7) {
+        errors.push(`Episode must have 6 or 7 ${mode} questions (found ${count}).`);
+      }
+    });
+  }
 
   if (errors.length) {
     throw new Error(`Episode validation failed:\n- ${errors.join('\n- ')}`);

@@ -39,16 +39,18 @@
   "q-18-answer": "cefaff8f34f6b294f9731d7251c921e81d0e817f2b10d1b4a1dd967301167ef0",
   "q-19-prompt": "3f7134251b15a75c5743239b0f14dc258897f343b3b388a79c5a74735d58914d",
   "q-19-answer": "573380aaab6070a4515c2b3f12e97840b698740fe78b342eb7a54e76b5fb3146",
-  "welcome-intro": "a9ba9f7e89beb75c787c1fb2ba74f53153448d11656e9d29f325dfb1f1eb11a2",
+  "welcome-intro": "36330c98f011b7ef3d073df206c4f77dba0bf268a4aef02bd096c8484750aee3",
   "brain-break-intro": "45b4eccc03516b626abd13e1f3de498671ea0d3fc7e02d139e78a95fb03653cf",
   "brain-break-0": "324215f1c613b751bfc0b13a5243f37234c417586a5624703f57fe8dd2c141cc",
   "brain-break-1": "f9626e79d72f0641164fa92c3be6b5b1f87bca1c42c5f045cce809c7a8cf481c",
   "brain-break-2": "d865df4927caf25c43d4c64410d9b2ebd7b4fcf00a115369a107dca328e3fcbc",
   "brain-break-3": "72168dd8caafe4ae31f84e832480f833a643dc764151ac16168ace237c32d461",
-  "brain-break-challenge": "96ef7e35bdcf40e2d2bd036a680f559256340f54cf3bce5a11975da178a3019d",
+  "brain-break-challenge": "a8d9ca7123752effacb3ac7f3deb1e668650ad3330a5351ad8eec9641dfa7190",
   "quiz-resume": "ec038f9d45a2b622e50608b842b9222edc3e488554998db1dde8ed30871cee14",
   "episode-promo": "adbf71242bb9d26a9a88a383f53aed0aaa34de234ff546ea8a129db6abcf501e",
   "episode-promo-cta": "4056c9d0a7ca848e80f8df32eecf66842bcd2115d7a8d9590c81fe133e217ec8",
-  "viewer-challenge": "6997c7af6f5b1b96b8dcb2ebbba1011ffbddde8cff732f99b8bc60d3c6e23ff5",
-  "subscribe-prompt": "1d48f0791bfe86b37e24590cf856674ab09a191266ec07a20e042dc6c7db859b"
+  "viewer-challenge": "dd0bc06d5d25d7084148b062b911ec2fa0745f4ab96a8f1ab65e81872cfb12ac",
+  "subscribe-prompt": "1d48f0791bfe86b37e24590cf856674ab09a191266ec07a20e042dc6c7db859b",
+  "brain-break-challenge-answer": "23c81333ae79692c0670ea2eb17ae4a04b3cac5e6e3dbb98ecbb24d1b1bd8422",
+  "viewer-challenge-answer": "d747b4eb2f7e4a25a05902265fe0ad33f63216ba0ff8cbd764aa80038909bc72"
 }

@@ -2,52 +2,32 @@ import fs from 'node:fs/promises';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import OpenAI from 'openai';
 import { validateEpisodeFile } from './episode-validation.mjs';
+import { buildChapters } from './episode-chapters.mjs';
+import { createAiProviders } from './ai-providers.mjs';
 
 const execFileAsync = promisify(execFile);
-const openai = new OpenAI({ apiKey: process.env.OPENAI_API_KEY });
+const { generateJson } = createAiProviders();
 
 const EPISODE_PATH = path.resolve('src/data/episode.json');
-
-function formatTimestamp(totalSeconds) {
-  const mins = Math.floor(totalSeconds / 60);
-  const secs = Math.floor(totalSeconds % 60);
-  return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
-}
-
-function buildChapters(episode) {
-  const lines = [`00:00 Intro - ${episode.episodeTitle}`];
-  let cursorSec = episode.introSec;
-  let lastTier = null;
-
-  episode.questions.forEach((q, idx) => {
-    if (q.tier !== lastTier) {
-      lines.push(`${formatTimestamp(cursorSec)} ${q.tier} LEVEL (Question ${idx + 1})`);
-      lastTier = q.tier;
-    }
-    cursorSec += q.timerSec + (episode.answerDelaySec ?? 0.5) + q.revealSec;
-    if (idx === 9 && episode.brainBreak) {
-      lines.push(`${formatTimestamp(cursorSec)} Brain Break - ${episode.brainBreak.title}`);
-      cursorSec += episode.brainBreak.durationSec ?? 60;
-    }
-  });
-
-  lines.push(`${formatTimestamp(cursorSec)} Viewer Challenge`);
-  cursorSec += Math.max(episode.outroSec, episode.viewerChallengeDurationSec ?? 0);
-  lines.push(`${formatTimestamp(cursorSec)} Like & Subscribe`);
-  return lines.join('\n');
-}
 
 async function generateSeoCopy(episode) {
   const questionSummary = episode.questions
     .map((q, i) => `${i + 1}. [${q.tier} / ${q.mode}] ${q.prompt}`)
     .join('\n');
 
-  const response = await openai.chat.completions.create({
+  return generateJson({
     model: 'gpt-4o-mini',
-    response_format: { type: 'json_object' },
     temperature: 0.7,
+    maxTokens: 2000,
+    validate: (result) => {
+      if (!Array.isArray(result.titles) || result.titles.length !== 3 ||
+          result.titles.some((title) => typeof title !== 'string' || !title.trim()) ||
+          typeof result.description !== 'string' || !result.description.trim() ||
+          typeof result.tags !== 'string' || !result.tags.trim()) {
+        throw new Error('Text provider returned invalid YouTube metadata.');
+      }
+    },
     messages: [
       {
         role: 'system',
@@ -64,7 +44,6 @@ async function generateSeoCopy(episode) {
     ],
   });
 
-  return JSON.parse(response.choices[0].message.content);
 }
 
 async function main() {

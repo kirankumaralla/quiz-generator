@@ -38,7 +38,7 @@ export const IntroCard: React.FC<{
           className="flex flex-col items-center text-center max-w-5xl"
         >
           <span className="px-6 py-2 mb-6 rounded-full bg-sky-500/15 border border-sky-400/30 text-sky-300 text-xl lg:text-2xl font-bold tracking-widest uppercase">
-            WELCOME TO {channelName} • EPISODE {episodeNumber} • {questionCount} ROUNDS
+            WELCOME TO {channelName} • LET'S PLAY! • {questionCount} ROUNDS
           </span>
 
           <h1 className="text-6xl lg:text-8xl font-black tracking-tight text-white mb-6">
@@ -75,12 +75,11 @@ export const IntroCard: React.FC<{
 };
 
 export const OutroCard: React.FC<{
-  section: 'challenge' | 'subscribe';
+  section: 'challenge' | 'answer' | 'subscribe';
   channelName: string;
   channelLogo?: string;
   questionCount: number;
   viewerChallenge?: { question: string; answer: string };
-  previousViewerChallenge?: { question: string; answer: string } | null;
   subscribePrompt?: string;
   episodeAudioPath: string;
   episodeNumber: number;
@@ -94,7 +93,6 @@ export const OutroCard: React.FC<{
   channelName,
   questionCount,
   viewerChallenge,
-  previousViewerChallenge,
   subscribePrompt,
   episodeAudioPath,
   audioExtension,
@@ -119,6 +117,9 @@ export const OutroCard: React.FC<{
       {section === 'challenge' && viewerChallenge && (
         <Audio src={staticFile(`${episodeAudioPath}/viewer-challenge.${audioExtension}`)} volume={1.45} />
       )}
+      {section === 'answer' && viewerChallenge && (
+        <Audio src={staticFile(`${episodeAudioPath}/viewer-challenge-answer.${audioExtension}`)} volume={1.45} />
+      )}
       {section === 'subscribe' && subscribePrompt && (
         <Audio src={staticFile(`${episodeAudioPath}/subscribe-prompt.${audioExtension}`)} volume={1.45} />
       )}
@@ -130,33 +131,22 @@ export const OutroCard: React.FC<{
         {section === 'challenge' ? (
           <>
             <h2 className="text-5xl lg:text-7xl font-black text-white mb-6">VIEWER CHALLENGE</h2>
-            <p className="text-2xl lg:text-3xl text-slate-300 mb-8">
-              Drop your score out of <span className="text-emerald-400 font-bold">{questionCount}</span> in the comments!
-            </p>
             {viewerChallenge && (
               <div className="mb-10 rounded-2xl border border-sky-400/25 bg-sky-500/10 px-8 py-6 max-w-3xl">
-              {previousViewerChallenge && (
-                <div className="mb-5 pb-5 border-b border-sky-400/20">
-                  <p className="text-lg lg:text-2xl font-bold text-emerald-300 mb-2">
-                    ANSWER FROM LAST CHALLENGE
-                  </p>
-                  <p className="text-xl lg:text-3xl text-white mb-2">
-                    {previousViewerChallenge.question}
-                  </p>
-                  <p className="text-xl lg:text-3xl font-black text-emerald-300">
-                    {previousViewerChallenge.answer}
-                  </p>
-                </div>
-              )}
-              <p className="text-xl lg:text-3xl font-bold text-sky-200 mb-3">
-                NEW VIEWER CHALLENGE
-              </p>
               <p className="text-2xl lg:text-4xl text-white mb-3">{viewerChallenge.question}</p>
               <p className="text-lg lg:text-2xl text-sky-300">
-                Pause the video and share your answer in the comments!
+                Complete the quiz to discover the answer!
               </p>
               </div>
             )}
+          </>
+        ) : section === 'answer' ? (
+          <>
+            <h2 className="text-5xl lg:text-7xl font-black text-white mb-6">CHALLENGE ANSWER</h2>
+            <p className="text-2xl lg:text-4xl font-black text-emerald-300 mb-8">{viewerChallenge?.answer}</p>
+            <p className="text-2xl lg:text-3xl text-slate-300">
+              Share your score out of <span className="text-emerald-400 font-bold">{questionCount}</span> in the comments!
+            </p>
           </>
         ) : (
           <>
